@@ -1,0 +1,3740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>CBT Offline Mandiri</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #06283d;
+    --primary-light: #134e4a;
+    --accent: #10b981;
+    --gold: #d4af37;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --bg-dark-1: #071e2b;
+    --bg-dark-2: #0d3246;
+    --card-dark: rgba(11, 41, 58, 0.92);
+    --input-dark: rgba(5, 25, 38, 0.85);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: rgba(212, 175, 55, 0.35);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, var(--bg-dark-2) 0%, var(--bg-dark-1) 70%);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    z-index: 0;
+  }
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 16px;
+    padding-bottom: 64px;
+  }
+  .app-shell.wide-mode {
+    max-width: 980px;
+  }
+  .top-mini-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(6, 28, 40, 0.78);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .mini-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .mini-icon {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: rgba(255,255,255,0.12);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .mini-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+  .card {
+    background: var(--card-dark);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .card h2, .card h3, .card h4 { margin-top: 0; color: #ffffff; }
+
+  .pill-btn {
+    width: 100%;
+    border-radius: 999px;
+    padding: 13px 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid rgba(212, 175, 55, 0.45);
+    color: #ffffff;
+    background: linear-gradient(90deg, #0b2b3d 0%, #115e59 100%);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s ease, filter 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+  .pill-btn:active { transform: scale(0.98); }
+  .pill-btn:hover { filter: brightness(1.08); }
+  .pill-btn.primary-teal {
+    background: linear-gradient(90deg, #0f766e 0%, #10b981 100%);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .pill-btn.outline-dark {
+    background: rgba(8, 30, 44, 0.85);
+    border-color: rgba(212, 175, 55, 0.55);
+  }
+  .pill-btn.danger-pill {
+    background: linear-gradient(90deg, #7f1d1d 0%, #b91c1c 100%);
+    border-color: rgba(248, 113, 113, 0.5);
+  }
+  .pill-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: #ffffff; color: #0f172a;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; flex-shrink: 0; overflow: hidden;
+  }
+  .pill-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: none; border-radius: 10px; padding: 10px 15px; font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: 0.15s ease; background: #0d9488; color: #fff;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sm { padding: 6px 11px; font-size: 0.82rem; border-radius: 8px; }
+  .btn-block { width: 100%; }
+  .btn-success { background: #10b981; color: #052e16; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-warning { background: #d97706; color: #fff; }
+  .btn-outline { background: transparent; border: 1.5px solid #2dd4bf; color: #5eead4; }
+  .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+  .form-group { margin-bottom: 13px; }
+  label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; color: #e2e8f0; }
+  input[type="text"], input[type="password"], input[type="email"], input[type="number"], select, textarea {
+    width: 100%; padding: 11px 13px; border: 1.5px solid rgba(148, 163, 184, 0.35);
+    border-radius: 10px; font-size: 0.95rem; font-family: inherit;
+    background: var(--input-dark); color: #ffffff;
+  }
+  select option { background: #082032; color: #ffffff; }
+  textarea { min-height: 82px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+
+  .hero-illustration-wrap {
+    text-align: center;
+    margin: 8px 0 18px 0;
+  }
+  .school-svg {
+    width: 210px; max-width: 100%; height: auto;
+    filter: drop-shadow(0 10px 18px rgba(0,0,0,0.4));
+  }
+  .student-circle-badge {
+    width: 170px; height: 170px; margin: 10px auto 22px auto;
+    border-radius: 50%;
+    background: radial-gradient(circle, #14b8a6 0%, #06283d 75%);
+    border: 2px solid rgba(212, 175, 55, 0.6);
+    box-shadow: 0 0 28px rgba(20, 184, 166, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-banner-img {
+    width: 100%; max-height: 190px; object-fit: cover; border-radius: 14px;
+    border: 1px solid var(--border); margin-bottom: 14px;
+  }
+
+  .doa-frame {
+    position: relative;
+    background: rgba(6, 29, 43, 0.92);
+    border: 2px solid rgba(212, 175, 55, 0.65);
+    border-radius: 18px;
+    padding: 16px;
+    margin: 14px 0 20px 0;
+    text-align: center;
+    box-shadow: 0 0 22px rgba(212, 175, 55, 0.14);
+  }
+  .arabic-text {
+    font-size: 1.45rem;
+    line-height: 2;
+    font-weight: 700;
+    color: #ffffff;
+    direction: rtl;
+    margin: 6px 0;
+  }
+  .latin-text { font-style: italic; color: #e2e8f0; font-size: 0.94rem; margin: 4px 0; }
+  .translation-text { color: #cbd5e1; font-size: 0.88rem; margin: 4px 0 0 0; }
+
+  .exam-top-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 1.05rem; font-weight: 700; color: #e2e8f0; margin-bottom: 12px;
+  }
+  .timer-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #6ee7b7; font-variant-numeric: tabular-nums;
+  }
+  .timer-pill.warning {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(251, 191, 36, 0.65);
+    color: #fde047;
+  }
+  .timer-pill.danger {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: rgba(248, 113, 113, 0.8);
+    color: #fecaca;
+    animation: pulseTimer 1s infinite;
+  }
+  @keyframes pulseTimer {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+  }
+  .option-pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 13px 16px; border-radius: 999px;
+    border: 1.5px solid rgba(148, 163, 184, 0.45);
+    background: rgba(6, 27, 40, 0.78);
+    color: #f8fafc; font-size: 0.98rem; font-weight: 600;
+    margin-bottom: 11px; cursor: pointer; transition: 0.15s;
+  }
+  .option-pill.selected {
+    background: linear-gradient(90deg, #0f766e 0%, #115e59 100%);
+    border-color: #34d399;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.3);
+  }
+  .option-pill input { display: none; }
+
+  .nav-panel-box {
+    background: rgba(9, 36, 51, 0.95);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .q-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 7px;
+    margin-top: 10px;
+  }
+  @media (max-width: 420px) { .q-grid { grid-template-columns: repeat(7, 1fr); } }
+  .q-cell {
+    padding: 8px 0; border-radius: 8px;
+    background: rgba(148, 163, 184, 0.22);
+    color: #cbd5e1; font-weight: 700; font-size: 0.88rem;
+    text-align: center; cursor: pointer; border: 1.5px solid transparent;
+  }
+  .q-cell.answered { background: #10b981; color: #052e16; }
+  .q-cell.unanswered-flag { background: #eab308; color: #1e293b; }
+  .q-cell.current { border-color: #ffffff; box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.5); }
+
+  .score-box-dark {
+    background: rgba(8, 32, 46, 0.95);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 18px;
+    padding: 22px;
+    text-align: center;
+    margin: 14px 0;
+  }
+  .score-big { font-size: 2.4rem; font-weight: 800; color: #ffffff; margin: 6px 0; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+  .hidden { display: none !important; }
+  .badge {
+    display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+    background: rgba(20, 184, 166, 0.2); color: #5eead4;
+  }
+  .badge-success { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+  .badge-danger { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+  .badge-warning { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.14); padding-bottom: 10px; }
+  .tab-btn {
+    padding: 8px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.16);
+    background: rgba(6, 26, 39, 0.8); font-weight: 600; font-size: 0.82rem; cursor: pointer; color: #e2e8f0;
+  }
+  .tab-btn.active { background: #0d9488; color: #fff; border-color: #2dd4bf; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th, td { border: 1px solid rgba(255,255,255,0.14); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: rgba(6, 26, 39, 0.9); font-weight: 700; }
+  .table-wrap { overflow-x: auto; }
+  .readonly-code {
+    width: 100%; height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem; background: #030d14; color: #e2e8f0; padding: 12px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2); user-select: all;
+  }
+  .img-preview { max-width: 100%; max-height: 220px; border-radius: 12px; margin: 10px auto; display: block; border: 1px solid var(--border); }
+  .alert { padding: 11px 14px; border-radius: 12px; margin-bottom: 12px; font-size: 0.88rem; }
+  .alert-info { background: rgba(14, 165, 233, 0.16); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.35); }
+  .alert-success { background: rgba(16, 185, 129, 0.16); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35); }
+  .alert-danger { background: rgba(239, 68, 68, 0.18); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: 0.84rem; }
+  .center-title { text-align: center; font-size: 1.75rem; font-weight: 800; margin: 10px 0 18px 0; color: #ffffff; }
+  .bulk-toolbar {
+    background: rgba(5, 24, 36, 0.9);
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .locked-result-recovery-box {
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(15, 118, 110, 0.16);
+    border: 1.5px solid rgba(52, 211, 153, 0.5);
+  }
+  .recovery-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #0f766e 0%, #10b981 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+  }
+  .recovery-link-btn:hover {
+    filter: brightness(1.08);
+  }
+  .subject-recap-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px 0;
+  }
+  .recap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    background: rgba(5, 22, 34, 0.72);
+  }
+  .recap-table th {
+    background: #062538;
+    color: #f8fafc;
+    font-weight: 700;
+    padding: 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    white-space: nowrap;
+  }
+  .recap-table td {
+    padding: 9px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    vertical-align: middle;
+  }
+  .recap-table tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .recap-table tbody tr:hover {
+    background: rgba(15, 118, 110, 0.16);
+  }
+  .num-cell {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* SECURITY & LOCKDOWN MODE */
+  .exam-locked-ui {
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+  .privacy-blur-shield {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    background: #02080d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    color: #f8fafc;
+  }
+  .lockdown-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at top, #3b0d11 0%, #090d16 75%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .lockdown-card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(15, 23, 42, 0.96);
+    border: 2px solid #ef4444;
+    border-radius: 20px;
+    padding: 22px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  }
+  .lock-badge-pulse {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.22);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+  }
+  .security-banner-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fecaca;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  @media print {
+    body.exam-active-print-block * { display: none !important; }
+    body.exam-active-print-block::after {
+      content: "Tangkapan layar / pencetakan halaman ujian diblokir oleh sistem keamanan.";
+      display: block;
+      padding: 40px;
+      font-size: 18pt;
+      color: #000;
+    }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- PRIVACY SHIELD (LAYAR GELAP SAAT PINDAH APP / SCREENSHOT) -->
+<div id="privacyBlurShield" class="privacy-blur-shield hidden">
+  <div style="font-size:3rem; margin-bottom:10px;">🛡️</div>
+  <h2 style="margin:0 0 8px 0;">Layar Ujian Dilindungi</h2>
+  <p class="muted" style="max-width:340px;">Konten ujian disembunyikan otomatis saat aplikasi kehilangan fokus atau terdeteksi percobaan tangkapan layar.</p>
+</div>
+
+<!-- LOCKDOWN OVERLAY (TERKUNCI SAMPAI ADMIN MEMBUKA KEMBALI) -->
+<div id="examLockdownOverlay" class="lockdown-overlay hidden">
+  <div class="lockdown-card">
+    <div class="lock-badge-pulse">🔒 APLIKASI UJIAN TERKUNCI</div>
+    <div style="font-size:3rem; margin:6px 0;">🚨</div>
+    <h2 style="margin:4px 0 8px 0; color:#ffffff;">Sesi Ujian Ditangguhkan</h2>
+    <p id="lockdownReasonText" style="color:#fecaca; font-size:0.9rem; margin-bottom:12px;">
+      Terdeteksi keluar dari halaman ujian / membuka aplikasi lain atau percobaan screenshot.
+    </p>
+    <div style="background:rgba(2,6,23,0.75); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px; margin-bottom:14px; font-size:0.84rem; text-align:left;">
+      <div><strong>Peserta:</strong> <span id="lockStudentName">-</span></div>
+      <div><strong>Kelas / Mapel:</strong> <span id="lockClassSubject">-</span></div>
+      <div><strong>Waktu Terkunci:</strong> <span id="lockTimestamp">-</span></div>
+      <div><strong>Total Pelanggaran:</strong> <span id="lockViolationCount" style="color:#fca5a5; font-weight:700;">1</span></div>
+    </div>
+    <div class="alert alert-danger" style="font-size:0.82rem; text-align:left;">
+      Siswa tidak dapat melanjutkan ujian atau membuka soal sebelum <strong>Guru / Pengawas (Admin)</strong> memasukkan kredensial / kode aktivasi pembuka kunci.
+    </div>
+    <div class="form-group" style="text-align:left;">
+      <label for="unlockAdminUser">Username / NIP Admin</label>
+      <input type="text" id="unlockAdminUser" placeholder="Masukkan username admin..." autocomplete="off" />
+    </div>
+    <div class="form-group" style="text-align:left;">
+      <label for="unlockAdminPass">Password Admin / PIN Buka Kunci</label>
+      <input type="password" id="unlockAdminPass" placeholder="Masukkan password atau PIN..." autocomplete="off" />
+    </div>
+    <div id="unlockErrorAlert" class="alert alert-danger hidden" style="font-size:0.82rem;"></div>
+    <button class="pill-btn primary-teal" onclick="adminUnlockExamSession()">🔓 Aktifkan Kembali Aplikasi Ujian</button>
+    <div style="margin-top:10px;">
+      <button type="button" class="btn btn-sm btn-ghost" onclick="openAdminFromLockdown()">Masuk Panel Admin Lengkap</button>
+    </div>
+  </div>
+</div>
+
+<div class="app-shell" id="appShell">
+  <div class="top-mini-bar">
+    <div class="mini-brand">
+      <div class="mini-icon" id="brandIconBox">🎓</div>
+      <span id="appTitleDisplay">Ujian Mandiri Offline</span>
+    </div>
+    <button class="btn btn-sm btn-ghost" id="topHomeBtn" onclick="handleTopHomeClick()">Beranda</button>
+  </div>
+
+  <div id="viewRoleSelect">
+    <div class="hero-illustration-wrap">
+      <img id="roleHeroImg" class="hero-banner-img hidden" alt="Banner Beranda" />
+      <svg id="defaultSchoolSvg" class="school-svg" viewBox="0 0 260 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="130" cy="164" rx="108" ry="10" fill="rgba(0,0,0,0.35)"/>
+        <rect x="92" y="28" width="76" height="128" rx="4" fill="#cbd5e1"/>
+        <rect x="44" y="54" width="52" height="102" rx="4" fill="#e2e8f0"/>
+        <rect x="164" y="54" width="52" height="102" rx="4" fill="#e2e8f0"/>
+        <rect x="92" y="24" width="76" height="10" rx="2" fill="#475569"/>
+        <circle cx="130" cy="48" r="11" fill="#15803d" stroke="#facc15" stroke-width="2"/>
+        <rect x="114" y="114" width="32" height="42" rx="3" fill="#334155"/>
+        <rect x="103" y="68" width="16" height="16" rx="2" fill="#64748b"/>
+        <rect x="122" y="68" width="16" height="16" rx="2" fill="#64748b"/>
+        <rect x="141" y="68" width="16" height="16" rx="2" fill="#64748b"/>
+        <rect x="103" y="90" width="16" height="16" rx="2" fill="#64748b"/>
+        <rect x="141" y="90" width="16" height="16" rx="2" fill="#64748b"/>
+        <rect x="55" y="72" width="13" height="15" rx="2" fill="#64748b"/>
+        <rect x="72" y="72" width="13" height="15" rx="2" fill="#64748b"/>
+        <rect x="55" y="96" width="13" height="15" rx="2" fill="#64748b"/>
+        <rect x="72" y="96" width="13" height="15" rx="2" fill="#64748b"/>
+        <rect x="175" y="72" width="13" height="15" rx="2" fill="#64748b"/>
+        <rect x="192" y="72" width="13" height="15" rx="2" fill="#64748b"/>
+        <rect x="175" y="96" width="13" height="15" rx="2" fill="#64748b"/>
+        <rect x="192" y="96" width="13" height="15" rx="2" fill="#64748b"/>
+        <circle cx="32" cy="128" r="22" fill="#15803d"/>
+        <rect x="29" y="128" width="6" height="28" fill="#78350f"/>
+        <circle cx="228" cy="128" r="22" fill="#15803d"/>
+        <rect x="225" y="128" width="6" height="28" fill="#78350f"/>
+      </svg>
+    </div>
+
+    <div class="center-title" id="msgWelcomeTitle">Selamat Datang</div>
+
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <button class="pill-btn primary-teal" onclick="showView('viewSalam')">
+        <span class="pill-avatar">🎓</span>
+        <span>Masuk sebagai Peserta Ujian</span>
+      </button>
+      <button class="pill-btn outline-dark" onclick="openAdminGate()">
+        <span class="pill-avatar">👩‍🏫</span>
+        <span>Guru / Pengawas</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="viewSalam">
+    <div class="student-circle-badge" id="salamAvatarBadge">
+      <svg width="138" height="138" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="48" cy="52" r="18" fill="#fed7aa"/>
+        <path d="M30 44C30 33 66 33 66 44H30Z" fill="#1e293b"/>
+        <circle cx="42" cy="52" r="2.2" fill="#1e293b"/>
+        <circle cx="54" cy="52" r="2.2" fill="#1e293b"/>
+        <path d="M44 59C46 62 50 62 52 59" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24 126C24 88 72 88 72 126H24Z" fill="#ffffff"/>
+        <rect x="36" y="72" width="24" height="32" rx="2" fill="#38bdf8"/>
+        <circle cx="92" cy="54" r="17" fill="#fed7aa"/>
+        <path d="M72 56C72 34 112 34 112 56V118H72V56Z" fill="#f8fafc"/>
+        <circle cx="86" cy="54" r="2.2" fill="#1e293b"/>
+        <circle cx="98" cy="54" r="2.2" fill="#1e293b"/>
+        <path d="M89 61C91 63.5 94 63.5 96 61" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+        <path d="M68 126C68 90 116 90 116 126H68Z" fill="#ffffff"/>
+        <rect x="82" y="74" width="22" height="28" rx="2" fill="#fbbf24"/>
+      </svg>
+    </div>
+    <p id="msgSalamSub" style="text-align:center; color:#cbd5e1; margin-bottom:14px; font-weight:600;"></p>
+    <div style="display:flex; flex-direction:column; gap:14px;">
+      <button class="pill-btn outline-dark" id="btnSalam1" onclick="showView('viewDoa')">Assalamualaikum</button>
+      <button class="pill-btn primary-teal" id="btnSalam2" onclick="showView('viewDoa')">Wa'alaikumussalam</button>
+    </div>
+  </div>
+
+  <div id="viewDoa">
+    <div style="text-align:center; margin-bottom:10px;">
+      <svg width="160" height="115" viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="62" cy="42" r="16" fill="#fed7aa"/>
+        <path d="M46 35C46 25 78 25 78 35H46Z" fill="#1e293b"/>
+        <circle cx="57" cy="42" r="2" fill="#1e293b"/>
+        <circle cx="67" cy="42" r="2" fill="#1e293b"/>
+        <path d="M42 112C42 74 82 74 82 112H42Z" fill="#ffffff"/>
+        <path d="M74 66L90 54" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="118" cy="44" r="15" fill="#fed7aa"/>
+        <path d="M100 46C100 26 136 26 136 46V106H100V46Z" fill="#f8fafc"/>
+        <circle cx="113" cy="44" r="2" fill="#1e293b"/>
+        <circle cx="123" cy="44" r="2" fill="#1e293b"/>
+        <path d="M98 112C98 76 138 76 138 112H98Z" fill="#ffffff"/>
+        <path d="M106 66L92 54" stroke="#fed7aa" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div style="text-align:center; font-size:1.3rem; font-weight:800; line-height:1.35;" id="msgPrayHeading">
+      Sebelum mulai ujian<br/>yuk baca doa
+    </div>
+    <div class="doa-frame">
+      <div class="arabic-text" id="msgPrayArabic">رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا</div>
+      <div class="latin-text" id="msgPrayLatin">Rabbi zidni 'ilman warzuqni fahman</div>
+      <p class="translation-text" id="msgPrayText">Ya Tuhanku, tambahkanlah kepadaku ilmu dan berilah aku pemahaman.</p>
+    </div>
+    <button class="pill-btn primary-teal" id="btnDonePray" onclick="goToStudentLogin()">Selesai Berdoa</button>
+  </div>
+
+  <div id="viewStudentLogin">
+    <img id="loginHeroImg" class="hero-banner-img hidden" alt="Banner Login" />
+    <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:10px; margin-bottom:12px;">
+      <h2 id="msgFillData" style="margin:0; font-size:1.55rem; line-height:1.25;">Silakan isi data<br/>lengkap kamu ya</h2>
+      <svg width="88" height="92" viewBox="0 0 90 95" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;">
+        <circle cx="45" cy="28" r="15" fill="#fed7aa"/>
+        <path d="M30 22C30 12 60 12 60 22H30Z" fill="#1e293b"/>
+        <circle cx="40" cy="28" r="2" fill="#1e293b"/>
+        <circle cx="50" cy="28" r="2" fill="#1e293b"/>
+        <path d="M22 92C22 56 68 56 68 92H22Z" fill="#ffffff"/>
+        <path d="M26 52L14 34" stroke="#fed7aa" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="card">
+      <div class="form-group">
+        <label for="selClass">Kelas</label>
+        <select id="selClass" onchange="onStudentClassChange()">
+          <option value="">-- Pilih Kelas --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="selStudent">Nama</label>
+        <select id="selStudent" onchange="onStudentNameChange()">
+          <option value="">-- Pilih Kelas Terlebih Dahulu --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="selSubject">Mapel</label>
+        <select id="selSubject"></select>
+        <small class="muted" id="subjectHint"></small>
+      </div>
+      <div class="form-group">
+        <label for="inpExamDate">Hari/tanggal</label>
+        <input type="text" id="inpExamDate" readonly />
+      </div>
+      <div class="form-group" id="tokenInputWrapper">
+        <label for="inpStudentToken">Token Ujian</label>
+        <input type="text" id="inpStudentToken" placeholder="Masukkan token ujian..." autocomplete="off" />
+      </div>
+      <div id="studentLoginAlert" class="alert alert-danger hidden"></div>
+      <div id="lockedResultRecoveryBox" class="locked-result-recovery-box hidden"></div>
+    </div>
+    <button class="pill-btn primary-teal" onclick="startStudentExam()">Bismillah</button>
+    <div style="text-align:center; margin-top:10px;">
+      <button class="btn btn-sm btn-ghost" onclick="showView('viewDoa')">← Kembali ke Doa</button>
+    </div>
+  </div>
+
+  <div id="viewExam" class="hidden">
+    <div class="security-banner-strip" id="examSecurityStrip">
+      <span>🛡️ Mode Kunci Aktif &amp; Anti-Screenshot</span>
+      <span id="examViolationBadge">Pelanggaran: 0</span>
+    </div>
+    <div class="card">
+      <div class="exam-top-meta">
+        <span id="examProgressText">soal 1 dari 1</span>
+        <span id="examClockText" class="timer-pill">⏳ 00:00</span>
+      </div>
+      <div class="muted" style="margin-bottom:10px;" id="examStudentMeta">-</div>
+      <div id="qTextDisplay" style="font-size:1.05rem; font-weight:600; white-space:pre-wrap; margin-bottom:12px;"></div>
+      <img id="qImageDisplay" class="img-preview hidden" alt="Gambar Soal" />
+      <div id="qOptionsArea"></div>
+      <div id="qEssayArea" class="hidden">
+        <label for="essayAnswerBox">Jawaban Esai Kamu:</label>
+        <textarea id="essayAnswerBox" placeholder="Tuliskan jawaban esai kamu di sini..." oninput="saveCurrentEssayAnswer()"></textarea>
+      </div>
+      <div class="grid-2" style="margin-top:14px; align-items:center;">
+        <button class="btn btn-ghost" id="btnPrevQ" onclick="navigateQuestion(-1)">kembali</button>
+        <button class="pill-btn primary-teal" id="btnNextOrReviewQ" style="padding:10px 16px; font-size:0.95rem;" onclick="handleNextOrReview()">Simpan &amp; Lanjut</button>
+      </div>
+    </div>
+    <div class="nav-panel-box">
+      <div class="flex-between">
+        <span class="muted">Nomor Soal (Hijau = Terjawab)</span>
+        <button class="btn btn-sm btn-warning" onclick="openReviewModal()">Selesai / Tinjau</button>
+      </div>
+      <div class="q-grid" id="qNavGrid"></div>
+    </div>
+  </div>
+
+  <div id="viewReview" class="hidden">
+    <div class="card" style="text-align:center;">
+      <div class="exam-top-meta">
+        <span id="reviewCountLabel">soal terjawab</span>
+        <span id="reviewClockText" class="timer-pill">⏳ 00:00</span>
+      </div>
+      <div style="font-size:3.2rem; margin:8px 0;">📋✅</div>
+      <h2 style="font-size:1.5rem; margin-bottom:16px;" id="reviewHeadline">Kamu telah menjawab semua soal</h2>
+      <div style="display:flex; flex-direction:column; gap:12px; max-width:340px; margin:0 auto 14px auto;">
+        <button class="pill-btn outline-dark" onclick="showView('viewExam')">Cek kembali jawaban</button>
+        <button class="pill-btn primary-teal" onclick="finishAndExportExam()">Simpan dan akhiri ujian</button>
+      </div>
+      <div id="reviewSummaryList" style="text-align:left; margin-top:14px; max-height:200px; overflow-y:auto;"></div>
+    </div>
+    <div class="nav-panel-box">
+      <div class="muted">Navigasi Nomor Soal</div>
+      <div class="q-grid" id="reviewNavGrid"></div>
+    </div>
+  </div>
+
+  <div id="viewFinish" class="hidden">
+    <div class="exam-top-meta">
+      <span>Skor Akhir</span>
+      <span id="finishClockText">00:00</span>
+    </div>
+    <div class="score-box-dark" id="finishScoreCard"></div>
+    <div class="alert alert-success" style="font-size:0.84rem;">
+      Token telah dikunci &amp; berkas hasil ujian (<code>.xls</code>) otomatis diunduh ke perangkat. Kirimkan file hasil tersebut kepada Guru/Pengawas.
+    </div>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <button class="pill-btn primary-teal" style="padding:11px 14px; font-size:0.95rem;" onclick="showView('viewRoleSelect')">🏠 Beranda</button>
+      <button class="pill-btn danger-pill" style="padding:11px 14px; font-size:0.95rem;" onclick="exitStudentSession()">➔ Keluar</button>
+    </div>
+    <div style="text-align:center; margin-bottom:12px;">
+      <button class="btn btn-sm btn-outline" onclick="reDownloadLastResult()">Unduh Ulang File Hasil (.xls)</button>
+    </div>
+    <div class="nav-panel-box">
+      <div class="muted">Rekap Status Soal</div>
+      <div class="q-grid" id="finishNavGrid"></div>
+    </div>
+  </div>
+
+  <div id="viewAdminLogin" class="hidden">
+    <div class="card" style="border:1.5px solid rgba(255,255,255,0.22); margin-top:10px;">
+      <div class="flex-between" style="margin-bottom:10px;">
+        <h2 style="margin:0; font-size:1.35rem;">Masuk sebagai<br/>Guru / Pengawas</h2>
+        <button class="btn btn-sm btn-ghost" onclick="showView('viewRoleSelect')">✕</button>
+      </div>
+      <div class="form-group">
+        <label for="admUser">Username atau NIP</label>
+        <input type="text" id="admUser" placeholder="Masukkan Username/NIP" />
+      </div>
+      <div class="form-group">
+        <label for="admPass">Password</label>
+        <input type="password" id="admPass" placeholder="Masukkan Password" />
+      </div>
+      <div id="adminLoginAlert" class="alert alert-danger hidden"></div>
+      <button class="pill-btn primary-teal" style="margin-top:8px;" onclick="doAdminLogin()">MASUK</button>
+      <div style="text-align:center; margin-top:14px;">
+        <a href="javascript:void(0)" onclick="toggleRecoveryBox()" style="color:#cbd5e1; font-size:0.88rem; text-decoration:underline;">Lupa username dan password?</a>
+      </div>
+      <div id="recoveryBox" class="card hidden" style="margin-top:14px; background:rgba(5,22,34,0.95);">
+        <h3>Pemulihan Akun Admin (Online)</h3>
+        <p class="muted">Memerlukan koneksi internet untuk mengirim kode verifikasi ke salah satu email pemulihan terdaftar.</p>
+        <div class="form-group">
+          <label>Pilih Email Pemulihan Terdaftar</label>
+          <select id="selRecoveryEmail"></select>
+        </div>
+        <button class="btn btn-sm btn-warning" onclick="sendRecoveryCode()">Kirim Kode Pemulihan</button>
+        <div id="recoveryStep2" class="hidden" style="margin-top:12px;">
+          <div class="form-group">
+            <label>Masukkan Kode Verifikasi</label>
+            <input type="text" id="inpRecoveryCode" placeholder="6 digit kode" />
+          </div>
+          <div class="form-group">
+            <label>Password Baru untuk Akun Utama</label>
+            <input type="text" id="inpNewRecoveredPass" placeholder="Password baru" />
+          </div>
+          <button class="btn btn-sm btn-success" onclick="verifyAndResetAdminPass()">Reset Password Admin</button>
+        </div>
+        <div id="recoveryStatus" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewAdminDash" class="hidden">
+    <div class="card">
+      <div class="flex-between">
+        <div>
+          <h2 style="margin:0;">Panel Manajemen Admin</h2>
+          <small class="muted">Login sebagai: <strong id="loggedAdminName">admin</strong></small>
+        </div>
+        <div class="flex-gap">
+          <button class="btn btn-sm btn-success" onclick="exportStandaloneHTML()">💾 Simpan &amp; Ekspor HTML Siap Bagikan</button>
+          <button class="btn btn-sm btn-danger" onclick="logoutAdmin()">Keluar Admin</button>
+        </div>
+      </div>
+      <div class="alert alert-info" style="margin-top:10px; margin-bottom:0;">
+        <strong>Mode 100% Offline:</strong> Setelah mengatur soal, kelas, token, mapel aktif, tema, atau pesan, klik <strong>"Simpan &amp; Ekspor HTML Siap Bagikan"</strong> agar file <code>.html</code> terbaru memuat seluruh pembaruan untuk dibagikan ke HP siswa.
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchAdminTab('tabSubjects', this)">1. Mapel &amp; Bank Soal</button>
+      <button class="tab-btn" onclick="switchAdminTab('tabImport', this)">2. Impor .DOCX / G-Form</button>
+      <button class="tab-btn" onclick="switchAdminTab('tabClasses', this)">3. Kelas, Siswa &amp; Token</button>
+      <button class="tab-btn" onclick="switchAdminTab('tabRecap', this)">4. Rekap Hasil Siswa</button>
+      <button class="tab-btn" onclick="switchAdminTab('tabTheme', this)">5. Tampilan &amp; Pesan</button>
+      <button class="tab-btn" onclick="switchAdminTab('tabSecurity', this)">6. Akun &amp; Email Pemulihan</button>
+      <button class="tab-btn" onclick="switchAdminTab('tabSystem', this)">7. Script, AI &amp; Reset</button>
+    </div>
+
+    <div id="tabSubjects" class="admin-tab card">
+      <h3>Kelola Mata Pelajaran, Durasi Waktu &amp; Aktivasi Sesi Ujian</h3>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label style="font-size:0.82rem;">Nama Mata Pelajaran Baru</label>
+          <input type="text" id="newSubjectName" placeholder="Contoh: Bahasa Arab / Matematika" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label style="font-size:0.82rem;">Durasi Waktu Ujian (Menit) — isi 0 jika tanpa batas waktu</label>
+          <input type="number" id="newSubjectDuration" min="0" step="1" value="60" placeholder="Contoh: 60" />
+        </div>
+      </div>
+      <div class="flex-gap" style="margin-bottom:12px;">
+        <label style="display:flex; align-items:center; gap:6px; margin:0;">
+          <input type="checkbox" id="newSubRandQ" checked /> Acak Urutan Soal
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; margin:0;">
+          <input type="checkbox" id="newSubRandOpt" checked /> Acak Opsi Jawaban
+        </label>
+        <button class="btn btn-sm btn-success" onclick="addSubject()">+ Tambah Mata Pelajaran</button>
+      </div>
+      <div class="table-wrap" style="margin-top:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Mata Pelajaran</th>
+              <th>Jumlah Soal</th>
+              <th>Durasi Ujian (Menit)</th>
+              <th>Acak Soal / Opsi</th>
+              <th>Status Sesi Ujian</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="subjectTableBody"></tbody>
+        </table>
+      </div>
+
+      <hr style="margin:18px 0; border:none; border-top:1px solid rgba(255,255,255,0.14);" />
+      <h3>Input &amp; Edit Soal Manual / Copy-Paste</h3>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Pilih Mata Pelajaran Tujuan</label>
+          <select id="editorSubjectSelect" onchange="renderAdminQuestionList()"></select>
+        </div>
+        <div class="form-group">
+          <label>Tipe Soal</label>
+          <select id="qTypeInput" onchange="toggleQuestionTypeFields()">
+            <option value="pg">Pilihan Ganda (PG)</option>
+            <option value="essay">Esai / Uraian</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Teks Pertanyaan (Ketik atau Copy-Paste)</label>
+        <textarea id="qTextInput" placeholder="Tempel atau ketik pertanyaan di sini..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Gambar Soal (Opsional)</label>
+          <input type="file" id="qImageInput" accept="image/*" onchange="previewAdminQuestionImage(event)" />
+          <img id="adminQImgPreview" class="img-preview hidden" alt="Preview Gambar" />
+        </div>
+        <div class="form-group">
+          <label>Bobot Skor Soal (Bulat atau Pecahan: 1, 2, 1.5, 2.5, 3.3)</label>
+          <input type="number" id="qScoreInput" step="any" value="1" />
+        </div>
+      </div>
+
+      <div id="pgFieldsBox">
+        <label>Opsi Jawaban Pilihan Ganda</label>
+        <div class="grid-2">
+          <div class="form-group"><input type="text" id="opt0" placeholder="Opsi 1 (misal A)" /></div>
+          <div class="form-group"><input type="text" id="opt1" placeholder="Opsi 2 (misal B)" /></div>
+          <div class="form-group"><input type="text" id="opt2" placeholder="Opsi 3 (misal C)" /></div>
+          <div class="form-group"><input type="text" id="opt3" placeholder="Opsi 4 (misal D)" /></div>
+          <div class="form-group"><input type="text" id="opt4" placeholder="Opsi 5 (misal E - opsional)" /></div>
+        </div>
+        <div class="form-group">
+          <label>Input Kunci Jawaban Benar:</label>
+          <div class="flex-gap" id="keySelectorButtons">
+            <button type="button" class="btn btn-sm btn-outline key-btn" data-idx="0" onclick="selectAnswerKey(0)">Kunci: Opsi 1</button>
+            <button type="button" class="btn btn-sm btn-outline key-btn" data-idx="1" onclick="selectAnswerKey(1)">Kunci: Opsi 2</button>
+            <button type="button" class="btn btn-sm btn-outline key-btn" data-idx="2" onclick="selectAnswerKey(2)">Kunci: Opsi 3</button>
+            <button type="button" class="btn btn-sm btn-outline key-btn" data-idx="3" onclick="selectAnswerKey(3)">Kunci: Opsi 4</button>
+            <button type="button" class="btn btn-sm btn-outline key-btn" data-idx="4" onclick="selectAnswerKey(4)">Kunci: Opsi 5</button>
+          </div>
+          <input type="hidden" id="selectedKeyIndex" value="0" />
+        </div>
+      </div>
+
+      <div id="essayFieldsBox" class="hidden">
+        <div class="form-group">
+          <label>Pedoman / Kunci Jawaban Esai (Referensi Guru)</label>
+          <textarea id="essayKeyInput" placeholder="Tuliskan poin kunci jawaban esai..."></textarea>
+        </div>
+      </div>
+
+      <input type="hidden" id="editingQuestionId" value="" />
+      <div class="flex-gap">
+        <button class="btn btn-success" onclick="saveQuestion()">Simpan Soal ke Bank Soal</button>
+        <button class="btn btn-outline" onclick="resetQuestionEditor()">Reset Form Soal</button>
+      </div>
+
+      <h4 style="margin-top:20px;">Daftar Soal pada Mata Pelajaran Terpilih</h4>
+      <div class="bulk-toolbar">
+        <div style="font-weight:700; margin-bottom:8px;">⚡ Atur Skor Sekaligus untuk Bank Soal Mapel Ini</div>
+        <div class="flex-gap">
+          <select id="bulkBankTargetType" style="max-width:190px; padding:7px 10px;">
+            <option value="all">Semua Soal di Mapel</option>
+            <option value="pg">Hanya Soal PG</option>
+            <option value="essay">Hanya Soal Esai</option>
+          </select>
+          <input type="number" id="bulkBankScoreVal" step="any" value="3" placeholder="Skor per soal" style="max-width:140px; padding:7px 10px;" />
+          <button type="button" class="btn btn-sm btn-warning" onclick="applyBulkScoreToBank()">Terapkan Skor Sekaligus</button>
+        </div>
+      </div>
+      <div id="adminQuestionList"></div>
+    </div>
+
+    <div id="tabImport" class="admin-tab card hidden">
+      <h3>Impor Otomatis Soal dari Guru Mapel (.DOCX / Google Form)</h3>
+      <p class="muted">Deteksi otomatis soal PG/Esai, kunci jawaban (<code>*</code> atau <code>Kunci: X</code>), serta pengaturan kunci jawaban dan skor sekaligus maupun per soal sebelum disimpan.</p>
+      <div class="form-group">
+        <label>Pilih Mata Pelajaran Tujuan Impor</label>
+        <select id="importTargetSubject"></select>
+      </div>
+      <div class="grid-2">
+        <div class="card" style="background:rgba(5,24,36,0.85);">
+          <h4>A. Unggah File Dokumen (.DOCX / .TXT / .PDF)</h4>
+          <input type="file" id="docxFileInput" accept=".docx,.txt,.pdf" onchange="handleDocxUpload(event)" />
+        </div>
+        <div class="card" style="background:rgba(5,24,36,0.85);">
+          <h4>B. Impor dari Google Form / Teks Terstruktur</h4>
+          <div class="flex-gap" style="margin-bottom:8px;">
+            <input type="text" id="gformUrlInput" placeholder="https://docs.google.com/forms/..." />
+            <button class="btn btn-sm" onclick="fetchGoogleForm()">Ambil Form</button>
+          </div>
+          <textarea id="bulkPasteInput" placeholder="1. Pertanyaan...&#10;A. Opsi A&#10;*B. Opsi B (Kunci)&#10;C. Opsi C&#10;D. Opsi D"></textarea>
+          <div class="flex-gap" style="margin-top:8px;">
+            <button class="btn btn-sm btn-success" onclick="parseBulkTextToPreview()">Deteksi Soal Otomatis</button>
+            <label style="margin:0; font-size:0.82rem;">Skor awal impor:
+              <input type="number" id="importDefaultScoreVal" step="any" value="1" style="width:82px; padding:5px 8px; display:inline-block;" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div id="importPreviewSection" class="hidden" style="margin-top:14px;">
+        <h4>Pratinjau Soal Terdeteksi</h4>
+        <div class="bulk-toolbar">
+          <div style="font-weight:700; margin-bottom:8px;">⚡ Atur Skor Sekaligus pada Pratinjau Impor</div>
+          <div class="flex-gap">
+            <select id="bulkImportTargetType" style="max-width:190px; padding:7px 10px;">
+              <option value="all">Semua Soal Pratinjau</option>
+              <option value="pg">Hanya Soal PG</option>
+              <option value="essay">Hanya Soal Esai</option>
+            </select>
+            <input type="number" id="bulkImportScoreVal" step="any" value="3" placeholder="Skor per soal" style="max-width:140px; padding:7px 10px;" />
+            <button type="button" class="btn btn-sm btn-warning" onclick="applyBulkScoreToImportPreview()">Terapkan ke Pratinjau</button>
+          </div>
+        </div>
+        <div id="importPreviewList"></div>
+        <button class="btn btn-success" onclick="commitImportedQuestions()">Masukkan Semua Soal Terdeteksi ke Bank Soal</button>
+      </div>
+    </div>
+
+    <div id="tabClasses" class="admin-tab card hidden">
+      <h3>Manajemen Kelas, Nama Peserta &amp; Token Ujian</h3>
+      <div class="flex-gap" style="margin-bottom:14px;">
+        <input type="text" id="newClassName" placeholder="Nama Kelas Baru (misal: VIII-A)" style="max-width:280px;" />
+        <button class="btn btn-sm" onclick="addClassRoom()">+ Tambah Kelas</button>
+      </div>
+      <div id="classListContainer"></div>
+    </div>
+
+    <div id="tabRecap" class="admin-tab card hidden">
+      <h3>Input &amp; Rekapitulasi Otomatis Hasil Ujian Siswa</h3>
+      <p class="muted">Unggah berkas hasil ujian yang dikirimkan siswa. Unduhan rekap dipisahkan per mata pelajaran dalam format spreadsheet modern (<code>.xlsx</code>) yang kompatibel dengan berbagai aplikasi pengolah angka.</p>
+      <div class="flex-gap" style="margin-bottom:10px;">
+        <input type="file" id="studentResultsUpload" multiple accept=".json,.xls,.xlsx,.html,.txt" onchange="importStudentResultFiles(event)" />
+        <button class="btn btn-sm btn-danger" onclick="clearRecapRecords()">Hapus Semua Data Rekap</button>
+      </div>
+      <div id="subjectRecapButtonsBar" class="subject-recap-bar"></div>
+      <div id="recapSummaryContainer"></div>
+    </div>
+
+    <div id="tabTheme" class="admin-tab card hidden">
+      <h3>Kustomisasi Warna, Ikon/Gambar &amp; Pesan Halaman Aplikasi</h3>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Warna Aksen / Utama</label>
+          <input type="color" id="cfgPrimaryColor" value="#0f766e" style="height:42px; padding:2px;" />
+        </div>
+        <div class="form-group">
+          <label>Warna Latar Gelap</label>
+          <input type="color" id="cfgBgColor" value="#071e2b" style="height:42px; padding:2px;" />
+        </div>
+        <div class="form-group">
+          <label>Judul Aplikasi</label>
+          <input type="text" id="cfgAppTitle" />
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label>Ikon / Emoji</label>
+          <input type="text" id="cfgAppIconEmoji" placeholder="🎓" />
+          <input type="file" accept="image/*" style="margin-top:6px;" onchange="uploadBrandingImage(event, 'iconImg')" />
+        </div>
+        <div class="form-group">
+          <label>Gambar Beranda</label>
+          <input type="file" accept="image/*" onchange="uploadBrandingImage(event, 'welcomeImg')" />
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:4px;" onclick="clearBrandingImage('welcomeImg')">Hapus Gambar Beranda</button>
+        </div>
+        <div class="form-group">
+          <label>Gambar Halaman Identitas Siswa</label>
+          <input type="file" accept="image/*" onchange="uploadBrandingImage(event, 'loginImg')" />
+          <button type="button" class="btn btn-sm btn-outline" style="margin-top:4px;" onclick="clearBrandingImage('loginImg')">Hapus Gambar Login</button>
+        </div>
+      </div>
+
+      <h4>Edit Pesan Teks di Halaman Siswa</h4>
+      <div class="grid-2">
+        <div class="form-group"><label>Judul Halaman Beranda</label><input type="text" id="cfgMsgWelcomeTitle" /></div>
+        <div class="form-group"><label>Pesan Halaman Salam</label><input type="text" id="cfgMsgSalamSub" /></div>
+        <div class="form-group"><label>Tombol Salam 1</label><input type="text" id="cfgBtnSalam1" /></div>
+        <div class="form-group"><label>Tombol Salam 2</label><input type="text" id="cfgBtnSalam2" /></div>
+        <div class="form-group"><label>Judul Halaman Doa</label><input type="text" id="cfgMsgPrayHeading" /></div>
+        <div class="form-group"><label>Teks Arab Doa</label><input type="text" id="cfgMsgPrayArabic" /></div>
+        <div class="form-group"><label>Teks Latin Doa</label><input type="text" id="cfgMsgPrayLatin" /></div>
+        <div class="form-group"><label>Artinya / Pesan Doa</label><input type="text" id="cfgMsgPrayText" /></div>
+        <div class="form-group"><label>Tombol Selesai Berdoa</label><input type="text" id="cfgBtnDonePray" /></div>
+        <div class="form-group"><label>Judul Halaman Isi Data Lengkap</label><input type="text" id="cfgMsgFillData" /></div>
+      </div>
+      <button class="btn btn-success" onclick="saveThemeAndMessages()">Simpan Tampilan &amp; Pesan</button>
+    </div>
+
+    <div id="tabSecurity" class="admin-tab card hidden">
+      <h3>🛡️ Pengaturan Kunci Ujian &amp; Anti-Screenshot</h3>
+      <div class="card" style="background:rgba(5,24,36,0.85); margin-bottom:18px;">
+        <div class="grid-2">
+          <label style="display:flex; align-items:center; gap:8px; margin:0;">
+            <input type="checkbox" id="cfgEnableLockdown" checked /> Kunci Aplikasi Jika Keluar / Pindah Aplikasi
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; margin:0;">
+            <input type="checkbox" id="cfgEnableAntiScreenshot" checked /> Proteksi Anti-Screenshot &amp; Blokir Salin Teks
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; margin:0;">
+            <input type="checkbox" id="cfgRequireFullscreen" checked /> Wajib Mode Layar Penuh (Fullscreen) Saat Ujian
+          </label>
+          <div class="form-group" style="margin:0;">
+            <label style="font-size:0.82rem;">PIN Cepat Buka Kunci Pengawas (Opsional, selain Password Admin)</label>
+            <input type="text" id="cfgQuickUnlockPin" placeholder="Contoh: 9999 (kosongkan jika pakai password admin)" />
+          </div>
+        </div>
+        <div class="flex-gap" style="margin-top:12px;">
+          <button type="button" class="btn btn-sm btn-success" onclick="saveLockdownConfig()">Simpan Pengaturan Keamanan</button>
+          <button type="button" class="btn btn-sm btn-warning" onclick="unlockAllLockedDevices()">🔓 Buka Kunci Sesi Terkunci di Perangkat Ini</button>
+        </div>
+        <div id="deviceLockStatusBox" style="margin-top:10px; font-size:0.84rem;"></div>
+      </div>
+
+      <h3>Manajemen Akun Admin (Multi-User)</h3>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <input type="text" id="newAdminUser" placeholder="Username / NIP admin baru" />
+        <input type="text" id="newAdminPass" placeholder="Password admin baru" />
+        <button class="btn btn-sm" onclick="addAdminAccount()">+ Tambah Admin</button>
+      </div>
+      <div class="table-wrap" style="margin-bottom:20px;">
+        <table>
+          <thead><tr><th>Username / NIP</th><th>Password</th><th>Aksi</th></tr></thead>
+          <tbody id="adminAccountsTable"></tbody>
+        </table>
+      </div>
+
+      <h3>Multi-Email Pemulihan Akun</h3>
+      <div class="flex-gap" style="margin-bottom:10px;">
+        <input type="email" id="newRecoveryEmail" placeholder="contoh@gmail.com" style="max-width:320px;" />
+        <button class="btn btn-sm" onclick="addRecoveryEmail()">+ Tambah Email Pemulihan</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Email Pemulihan Terdaftar</th><th>Aksi</th></tr></thead>
+          <tbody id="recoveryEmailsTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="tabSystem" class="admin-tab card hidden">
+      <h3>Informasi Coding / Script Aplikasi (Read-Only &amp; Copyable)</h3>
+      <p class="muted">Kode dikunci agar tidak rusak akibat salah sunting, tetapi dapat disalin untuk pembaruan versi aplikasi.</p>
+      <textarea id="readonlySourceBox" class="readonly-code" readonly></textarea>
+      <button class="btn btn-sm" style="margin-top:8px;" onclick="copySourceCode()">📋 Salin Seluruh Kode Aplikasi</button>
+
+      <hr style="margin:18px 0; border:none; border-top:1px solid rgba(255,255,255,0.14);" />
+      <h3>Penambahan Fitur / Script Ekstensi (Online &amp; Terhubung AI Gemini)</h3>
+      <div class="form-group">
+        <label>API Key Gemini (Opsional - Online)</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." />
+      </div>
+      <div class="form-group">
+        <label>Perintah Fitur Baru untuk AI</label>
+        <textarea id="aiFeaturePrompt" placeholder="Contoh: Tambahkan fitur sinkronisasi online ke spreadsheet..."></textarea>
+      </div>
+      <div class="flex-gap" style="margin-bottom:12px;">
+        <button class="btn btn-sm" onclick="generatePluginWithGemini()">✨ Buat Script Fitur via Gemini (Online)</button>
+        <button class="btn btn-sm btn-success" onclick="applyCustomExtensionScript()">Terapkan Script Tambahan</button>
+      </div>
+      <div class="form-group">
+        <label>Kode Script Tambahan</label>
+        <textarea id="customPluginCodeBox" placeholder="// Kode JavaScript tambahan..."></textarea>
+      </div>
+
+      
+      <hr style="margin:18px 0; border:none; border-top:1px solid rgba(255,255,255,0.14);" />
+      <h3>🌐 Sinkronisasi Website Online &amp; Google Sheets (100% Gratis)</h3>
+      <p class="muted">Tempelkan <strong>Web App URL</strong> dari Google Apps Script agar hasil ujian siswa otomatis masuk ke Google Spreadsheet milik guru saat ujian selesai, sekaligus mendukung sinkronisasi rekap dari cloud.</p>
+      <div class="form-group">
+        <label style="display:flex; align-items:center; gap:8px; margin:0;">
+          <input type="checkbox" id="cfgOnlineSyncEnabled" /> Aktifkan Pengiriman Hasil Otomatis ke Google Sheets (Online)
+        </label>
+      </div>
+      <div class="form-group">
+        <label for="cfgAppsScriptUrl">URL Web App Google Apps Script</label>
+        <input type="text" id="cfgAppsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="cfgOnlineSyncMode">Mode Penyimpanan Hasil</label>
+          <select id="cfgOnlineSyncMode">
+            <option value="both">Kirim ke Google Sheets + Unduh .XLS Cadangan</option>
+            <option value="cloud_only">Kirim ke Google Sheets Saja (Tanpa Unduh .XLS)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label style="display:flex; align-items:center; gap:8px; margin-top:24px;">
+            <input type="checkbox" id="cfgLockTokenOnServer" checked /> Catat &amp; Kunci Token Terpakai di Sheet
+          </label>
+        </div>
+      </div>
+      <div class="flex-gap" style="margin-bottom:12px;">
+        <button type="button" class="btn btn-sm btn-success" onclick="saveOnlineSyncConfig()">Simpan Pengaturan Online</button>
+        <button type="button" class="btn btn-sm btn-outline" onclick="testAppsScriptConnection()">Uji Koneksi Web App</button>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="pullRecapFromGoogleSheets()">Ambil Rekap dari Google Sheets</button>
+      </div>
+      <div id="onlineSyncStatusMsg" class="muted" style="margin-bottom:10px;"></div>
+      <details style="background:rgba(5,24,36,0.85); border:1px solid rgba(255,255,255,0.14); border-radius:10px; padding:10px;">
+        <summary style="cursor:pointer; font-weight:700; font-size:0.88rem;">Lihat Kode Google Apps Script (Salin ke Extensions &gt; Apps Script di Google Sheet)</summary>
+        <textarea id="appsScriptTemplateBox" class="readonly-code" style="height:180px; margin-top:8px;" readonly></textarea>
+      </details>
+
+<hr style="margin:18px 0; border:none; border-top:1px solid rgba(255,255,255,0.14);" />
+      <h3>Pemulihan Setelan Awal (Factory Reset)</h3>
+      <div class="flex-gap">
+        <button class="btn btn-warning" onclick="restorePreExtensionSnapshot()">↩ Pulihkan Sebelum Ekstensi Terakhir</button>
+        <button class="btn btn-danger" onclick="factoryResetAll()">⚠️ Reset Total ke Setelan Awal Pabrik</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMBEDDED STATE DATA -->
+<script id="APP_EMBEDDED_DATA" type="application/json">
+{
+  "config": {
+    "title": "Ujian Mandiri Online",
+    "primaryColor": "#0f766e",
+    "bgColor": "#071e2b",
+    "iconEmoji": "🎓",
+    "iconImg": "",
+    "welcomeImg": "",
+    "loginImg": "",
+    "msgWelcomeTitle": "Selamat Datang di Ujian Online",
+    "msgSalamSub": "Silakan jawab salam pembuka sebelum melanjutkan",
+    "btnSalam1": "Assalamualaikum",
+    "btnSalam2": "Wa'alaikumussalam",
+    "msgPrayHeading": "Sebelum mulai ujian\nyuk baca doa",
+    "msgPrayArabic": "رَبِّ زِدْنِي عِلْمًا وَارْزُقْنِي فَهْمًا",
+    "msgPrayLatin": "Rabbi zidni 'ilman warzuqni fahman",
+    "msgPrayText": "Ya Tuhanku, tambahkanlah kepadaku ilmu dan berilah aku pemahaman.",
+    "btnDonePray": "Selesai Berdoa",
+    "msgFillData": "Silakan isi data\nlengkap kamu ya"
+  },
+  "admins": [
+    {
+      "username": "admin",
+      "password": "123"
+    }
+  ],
+  "recoveryEmails": [
+    "admin.sekolah@example.com"
+  ],
+  "classes": [
+    {
+      "id": "cls_1",
+      "name": "VIII-A",
+      "students": [
+        {
+          "id": "std_1",
+          "name": "Ahmad Fauzan",
+          "token": "TKN101",
+          "tokenActive": true
+        },
+        {
+          "id": "std_2",
+          "name": "Siti Nurhaliza",
+          "token": "TKN102",
+          "tokenActive": true
+        }
+      ]
+    },
+    {
+      "id": "cls_2",
+      "name": "VIII-B",
+      "students": [
+        {
+          "id": "std_3",
+          "name": "Budi Santoso",
+          "token": "TKN201",
+          "tokenActive": true
+        }
+      ]
+    }
+  ],
+  "subjects": [
+    {
+      "id": "sub_1",
+      "name": "Simulasi Ujian",
+      "durationMinutes": 60,
+      "active": true,
+      "randomQ": false,
+      "randomOpt": false,
+      "questions": [
+        {
+          "id": "q_demo_1",
+          "type": "pg",
+          "text": "Apakah nama ibukota dari negara Indonesia?",
+          "image": "",
+          "options": [
+            "Jakarta",
+            "Surabaya",
+            "Bandung",
+            "Medan"
+          ],
+          "correctIndex": 0,
+          "essayKey": "",
+          "score": 2
+        }
+      ]
+    }
+  ],
+  "security": {
+    "enableLockdown": true,
+    "enableAntiScreenshot": true,
+    "requireFullscreen": true,
+    "quickUnlockPin": ""
+  },
+  "deviceLockState": {
+    "isLocked": false,
+    "reason": "",
+    "lockedAt": "",
+    "studentName": "",
+    "className": "",
+    "subjectName": "",
+    "violationCount": 0
+  },
+  "recapRecords": [],
+  "customPlugin": "",
+  "onlineSync": {
+    "enabled": false,
+    "appsScriptUrl": "",
+    "syncMode": "both",
+    "lockTokenOnServer": true,
+    "lastSyncAt": ""
+  }
+}
+</script>
+
+<script>
+const STORAGE_KEY = "CBT_OFFLINE_APP_STATE_V2";
+const SNAPSHOT_KEY = "CBT_OFFLINE_PRE_EXT_SNAPSHOT_V2";
+const FACTORY_DEFAULT_RAW = document.getElementById("APP_EMBEDDED_DATA").textContent.trim();
+
+let appState = loadAppState();
+let currentAdmin = null;
+let pendingRecoveryCode = null;
+let importedDraftQuestions = [];
+let examSession = null;
+let lastExportedPayload = null;
+let elapsedTimerId = null;
+
+
+function ensureSecurityDefaults() {
+  if (!appState.security) {
+    appState.security = {
+      enableLockdown: true,
+      enableAntiScreenshot: true,
+      requireFullscreen: true,
+      quickUnlockPin: ""
+    };
+  }
+  if (!appState.deviceLockState) {
+    appState.deviceLockState = {
+      isLocked: false,
+      reason: "",
+      lockedAt: "",
+      studentName: "",
+      className: "",
+      subjectName: "",
+      violationCount: 0
+    };
+  }
+}
+ensureSecurityDefaults();
+
+function isExamActiveNow() {
+  return Boolean(examSession) && (
+    !document.getElementById("viewExam").classList.contains("hidden") ||
+    !document.getElementById("viewReview").classList.contains("hidden")
+  );
+}
+
+function handleTopHomeClick() {
+  if (isExamActiveNow() || (appState.deviceLockState && appState.deviceLockState.isLocked)) {
+    triggerExamLockdown("Percobaan menekan tombol Beranda saat sesi ujian berlangsung.");
+    return;
+  }
+  showView("viewRoleSelect");
+}
+
+function requestExamFullscreen() {
+  ensureSecurityDefaults();
+  if (!appState.security.requireFullscreen) return;
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else if (!document.webkitFullscreenElement && el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+  } catch (e) {}
+}
+
+function exitExamFullscreen() {
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  } catch (e) {}
+}
+
+function notifyAndroidBridgeExamState(active) {
+  try {
+    if (window.AndroidExamBridge) {
+      if (active && typeof window.AndroidExamBridge.onExamStart === "function") {
+        window.AndroidExamBridge.onExamStart();
+      } else if (!active && typeof window.AndroidExamBridge.onExamEnd === "function") {
+        window.AndroidExamBridge.onExamEnd();
+      }
+    }
+  } catch (e) {}
+}
+
+function applyExamProtectionClasses(active) {
+  ensureSecurityDefaults();
+  if (active && appState.security.enableAntiScreenshot) {
+    document.body.classList.add("exam-locked-ui", "exam-active-print-block");
+  } else {
+    document.body.classList.remove("exam-locked-ui", "exam-active-print-block");
+  }
+  notifyAndroidBridgeExamState(active);
+}
+
+function triggerExamLockdown(reason) {
+  ensureSecurityDefaults();
+  if (!appState.security.enableLockdown) return;
+  if (appState.deviceLockState.isLocked) {
+    renderLockdownOverlay();
+    return;
+  }
+
+  const vCount = (examSession ? (examSession.violationCount || 0) : (appState.deviceLockState.violationCount || 0)) + 1;
+  if (examSession) {
+    examSession.violationCount = vCount;
+    try {
+      localStorage.setItem("CBT_ACTIVE_EXAM_BACKUP_V2", JSON.stringify(examSession));
+    } catch (e) {}
+  }
+
+  appState.deviceLockState = {
+    isLocked: true,
+    reason: reason || "Terdeteksi berpindah aplikasi atau meninggalkan layar ujian.",
+    lockedAt: new Date().toLocaleString("id-ID"),
+    studentName: examSession ? examSession.studentName : (appState.deviceLockState.studentName || "-"),
+    className: examSession ? examSession.className : (appState.deviceLockState.className || "-"),
+    subjectName: examSession ? examSession.subjectName : (appState.deviceLockState.subjectName || "-"),
+    violationCount: vCount
+  };
+  saveAppState();
+  updateViolationBadgeUI();
+  renderLockdownOverlay();
+}
+
+function updateViolationBadgeUI() {
+  const badge = document.getElementById("examViolationBadge");
+  if (!badge) return;
+  const count = examSession ? (examSession.violationCount || 0) : (appState.deviceLockState?.violationCount || 0);
+  badge.textContent = `Pelanggaran: ${count}`;
+}
+
+function renderLockdownOverlay() {
+  ensureSecurityDefaults();
+  const st = appState.deviceLockState;
+  const overlay = document.getElementById("examLockdownOverlay");
+  if (!overlay) return;
+  if (!st || !st.isLocked) {
+    overlay.classList.add("hidden");
+    return;
+  }
+  document.getElementById("lockdownReasonText").textContent = st.reason || "Sesi ujian dikunci oleh sistem keamanan.";
+  document.getElementById("lockStudentName").textContent = st.studentName || "-";
+  document.getElementById("lockClassSubject").textContent = `${st.className || "-"} • ${st.subjectName || "-"}`;
+  document.getElementById("lockTimestamp").textContent = st.lockedAt || "-";
+  document.getElementById("lockViolationCount").textContent = String(st.violationCount || 1);
+  document.getElementById("unlockErrorAlert").classList.add("hidden");
+  document.getElementById("unlockAdminUser").value = "";
+  document.getElementById("unlockAdminPass").value = "";
+  overlay.classList.remove("hidden");
+}
+
+function adminUnlockExamSession() {
+  ensureSecurityDefaults();
+  const u = document.getElementById("unlockAdminUser").value.trim();
+  const p = document.getElementById("unlockAdminPass").value.trim();
+  const errBox = document.getElementById("unlockErrorAlert");
+  errBox.classList.add("hidden");
+
+  const quickPin = (appState.security.quickUnlockPin || "").trim();
+  const validQuickPin = quickPin !== "" && p === quickPin;
+  const validAdmin = appState.admins.some(a => a.username === u && a.password === p);
+
+  if (!validQuickPin && !validAdmin) {
+    errBox.textContent = "Username/Password Admin atau PIN Buka Kunci salah. Hubungi Pengawas!";
+    errBox.classList.remove("hidden");
+    return;
+  }
+
+  appState.deviceLockState.isLocked = false;
+  appState.deviceLockState.reason = "";
+  saveAppState();
+  document.getElementById("examLockdownOverlay").classList.add("hidden");
+  document.getElementById("privacyBlurShield").classList.add("hidden");
+
+  if (!examSession) {
+    try {
+      const backup = localStorage.getItem("CBT_ACTIVE_EXAM_BACKUP_V2");
+      if (backup) examSession = JSON.parse(backup);
+    } catch (e) {}
+  }
+
+  if (examSession) {
+    requestExamFullscreen();
+    applyExamProtectionClasses(true);
+    startExamClock();
+    renderCurrentQuestion();
+    showView("viewExam");
+  }
+}
+
+function openAdminFromLockdown() {
+  const u = document.getElementById("unlockAdminUser").value.trim();
+  const p = document.getElementById("unlockAdminPass").value.trim();
+  const errBox = document.getElementById("unlockErrorAlert");
+  const validAdmin = appState.admins.find(a => a.username === u && a.password === p);
+  if (!validAdmin) {
+    errBox.textContent = "Masukkan Username & Password Admin yang valid terlebih dahulu untuk membuka panel.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  document.getElementById("examLockdownOverlay").classList.add("hidden");
+  currentAdmin = validAdmin.username;
+  document.getElementById("loggedAdminName").textContent = currentAdmin;
+  renderAdminDashboard();
+  showView("viewAdminDash");
+}
+
+function saveLockdownConfig() {
+  ensureSecurityDefaults();
+  appState.security.enableLockdown = document.getElementById("cfgEnableLockdown").checked;
+  appState.security.enableAntiScreenshot = document.getElementById("cfgEnableAntiScreenshot").checked;
+  appState.security.requireFullscreen = document.getElementById("cfgRequireFullscreen").checked;
+  appState.security.quickUnlockPin = document.getElementById("cfgQuickUnlockPin").value.trim();
+  saveAppState();
+  renderAdminAccountsAndEmails();
+  alert("Pengaturan kunci ujian & anti-screenshot berhasil disimpan!");
+}
+
+function unlockAllLockedDevices() {
+  ensureSecurityDefaults();
+  appState.deviceLockState.isLocked = false;
+  appState.deviceLockState.reason = "";
+  saveAppState();
+  renderLockdownOverlay();
+  renderAdminAccountsAndEmails();
+  alert("Status penguncian sesi di perangkat ini telah dibuka kembali!");
+}
+
+// Event Listeners untuk Deteksi Keluar Aplikasi / Pindah Tab / Screenshot
+document.addEventListener("visibilitychange", () => {
+  ensureSecurityDefaults();
+  const shield = document.getElementById("privacyBlurShield");
+  if (document.hidden) {
+    if (isExamActiveNow() || appState.deviceLockState.isLocked) {
+      if (appState.security.enableAntiScreenshot && shield) shield.classList.remove("hidden");
+      triggerExamLockdown("Siswa meninggalkan layar ujian / berpindah ke aplikasi lain.");
+    }
+  } else {
+    if (shield) shield.classList.add("hidden");
+    if (appState.deviceLockState.isLocked) renderLockdownOverlay();
+  }
+});
+
+window.addEventListener("blur", () => {
+  ensureSecurityDefaults();
+  if (isExamActiveNow()) {
+    const shield = document.getElementById("privacyBlurShield");
+    if (appState.security.enableAntiScreenshot && shield) shield.classList.remove("hidden");
+    triggerExamLockdown("Jendela ujian kehilangan fokus (membuka notifikasi/floating app/split-screen).");
+  }
+});
+
+window.addEventListener("focus", () => {
+  const shield = document.getElementById("privacyBlurShield");
+  if (shield) shield.classList.add("hidden");
+  if (appState.deviceLockState && appState.deviceLockState.isLocked) renderLockdownOverlay();
+});
+
+document.addEventListener("fullscreenchange", () => {
+  ensureSecurityDefaults();
+  if (isExamActiveNow() && appState.security.requireFullscreen && !document.fullscreenElement) {
+    triggerExamLockdown("Siswa keluar dari mode layar penuh (Fullscreen) saat ujian.");
+  }
+});
+
+document.addEventListener("keyup", (e) => {
+  ensureSecurityDefaults();
+  if (!isExamActiveNow() || !appState.security.enableAntiScreenshot) return;
+  if (e.key === "PrintScreen" || e.code === "PrintScreen") {
+    try { navigator.clipboard.writeText(""); } catch (err) {}
+    triggerExamLockdown("Terdeteksi percobaan pengambilan tangkapan layar (Screenshot / PrintScreen).");
+  }
+});
+
+document.addEventListener("keydown", (e) => {
+  ensureSecurityDefaults();
+  if (!isExamActiveNow() || !appState.security.enableAntiScreenshot) return;
+  const isWinShiftS = (e.metaKey || e.ctrlKey) && e.shiftKey && (e.key.toLowerCase() === "s" || e.key.toLowerCase() === "r");
+  const isCopyShortcut = (e.ctrlKey || e.metaKey) && ["c", "x", "p", "u", "s"].includes(e.key.toLowerCase());
+  if (isWinShiftS) {
+    e.preventDefault();
+    triggerExamLockdown("Terdeteksi pintasan tangkapan/rekam layar saat ujian.");
+  } else if (isCopyShortcut) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener("contextmenu", (e) => {
+  ensureSecurityDefaults();
+  if (isExamActiveNow() && appState.security.enableAntiScreenshot) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener("beforeunload", (e) => {
+  if (isExamActiveNow() || (appState.deviceLockState && appState.deviceLockState.isLocked)) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
+
+function loadAppState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return JSON.parse(FACTORY_DEFAULT_RAW);
+}
+
+function saveAppState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  applyBrandingAndMessages();
+}
+
+function uid(prefix) {
+  return prefix + "_" + Math.random().toString(36).slice(2, 9);
+}
+
+function applyBrandingAndMessages() {
+  const c = appState.config;
+  document.documentElement.style.setProperty("--primary", c.primaryColor || "#0f766e");
+  document.documentElement.style.setProperty("--bg-dark-1", c.bgColor || "#071e2b");
+  document.getElementById("appTitleDisplay").textContent = c.title || "Ujian Mandiri Offline";
+  document.title = c.title || "Ujian Mandiri Offline";
+
+  const iconBox = document.getElementById("brandIconBox");
+  if (c.iconImg) iconBox.innerHTML = `<img src="${c.iconImg}" alt="Icon" />`;
+  else iconBox.textContent = c.iconEmoji || "🎓";
+
+  const wImg = document.getElementById("roleHeroImg");
+  const svgSchool = document.getElementById("defaultSchoolSvg");
+  if (c.welcomeImg) {
+    wImg.src = c.welcomeImg;
+    wImg.classList.remove("hidden");
+    svgSchool.classList.add("hidden");
+  } else {
+    wImg.classList.add("hidden");
+    svgSchool.classList.remove("hidden");
+  }
+
+  const lImg = document.getElementById("loginHeroImg");
+  if (c.loginImg) { lImg.src = c.loginImg; lImg.classList.remove("hidden"); }
+  else { lImg.classList.add("hidden"); }
+
+  document.getElementById("msgWelcomeTitle").textContent = c.msgWelcomeTitle || "Selamat Datang";
+  document.getElementById("msgSalamSub").textContent = c.msgSalamSub || "";
+  document.getElementById("btnSalam1").textContent = c.btnSalam1 || "Assalamualaikum";
+  document.getElementById("btnSalam2").textContent = c.btnSalam2 || "Wa'alaikumussalam";
+  document.getElementById("msgPrayHeading").innerHTML = (c.msgPrayHeading || "Sebelum mulai ujian\nyuk baca doa").replace(/\n/g, "<br/>");
+  document.getElementById("msgPrayArabic").textContent = c.msgPrayArabic || "";
+  document.getElementById("msgPrayLatin").textContent = c.msgPrayLatin || "";
+  document.getElementById("msgPrayText").textContent = c.msgPrayText || "";
+  document.getElementById("btnDonePray").textContent = c.btnDonePray || "Selesai Berdoa";
+  document.getElementById("msgFillData").innerHTML = (c.msgFillData || "Silakan isi data\nlengkap kamu ya").replace(/\n/g, "<br/>");
+}
+
+function showView(viewId) {
+  ["viewRoleSelect", "viewSalam", "viewDoa", "viewStudentLogin", "viewExam", "viewReview", "viewFinish", "viewAdminLogin", "viewAdminDash"]
+    .forEach(id => document.getElementById(id).classList.add("hidden"));
+  document.getElementById(viewId).classList.remove("hidden");
+
+  const shell = document.getElementById("appShell");
+  if (viewId === "viewAdminDash") shell.classList.add("wide-mode");
+  else shell.classList.remove("wide-mode");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function formatClock(totalSeconds) {
+  const safeSec = Math.max(0, Math.floor(totalSeconds || 0));
+  const h = Math.floor(safeSec / 3600);
+  const m = Math.floor((safeSec % 3600) / 60);
+  const s = safeSec % 60;
+  if (h > 0) {
+    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function updateClockDisplayUI() {
+  if (!examSession) return;
+  const hasLimit = (examSession.durationSec || 0) > 0;
+  const displaySec = hasLimit ? Math.max(0, examSession.remainingSec) : examSession.elapsedSec;
+  const label = hasLimit ? `⏳ Sisa: ${formatClock(displaySec)}` : `⏱️ ${formatClock(displaySec)}`;
+
+  ["examClockText", "reviewClockText"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = label;
+    el.classList.remove("warning", "danger");
+    if (hasLimit) {
+      if (displaySec <= 60) el.classList.add("danger");
+      else if (displaySec <= 300) el.classList.add("warning");
+    }
+  });
+}
+
+function startExamClock() {
+  if (elapsedTimerId) clearInterval(elapsedTimerId);
+  updateClockDisplayUI();
+  elapsedTimerId = setInterval(() => {
+    if (!examSession) return;
+    if (appState.deviceLockState && appState.deviceLockState.isLocked) return;
+
+    examSession.elapsedSec++;
+    const hasLimit = (examSession.durationSec || 0) > 0;
+    if (hasLimit) {
+      examSession.remainingSec = Math.max(0, examSession.durationSec - examSession.elapsedSec);
+    }
+    try { localStorage.setItem("CBT_ACTIVE_EXAM_BACKUP_V2", JSON.stringify(examSession)); } catch (e) {}
+    updateClockDisplayUI();
+
+    if (hasLimit && examSession.remainingSec <= 0) {
+      clearInterval(elapsedTimerId);
+      elapsedTimerId = null;
+      alert("⏰ Waktu ujian telah habis! Jawaban kamu akan disimpan dan dikunci secara otomatis.");
+      finishAndExportExam(true);
+    }
+  }, 1000);
+}
+
+function goToStudentLogin() {
+  const now = new Date();
+  document.getElementById("inpExamDate").value = now.toLocaleDateString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+  });
+  populateStudentSelectors();
+  showView("viewStudentLogin");
+}
+
+function findStudentSavedResults(className, studentName, subjectId = "", subjectName = "") {
+  const records = Array.isArray(appState.recapRecords) ? appState.recapRecords : [];
+  const matches = records.filter(r =>
+    (r.className || "").trim().toLowerCase() === (className || "").trim().toLowerCase() &&
+    (r.studentName || "").trim().toLowerCase() === (studentName || "").trim().toLowerCase()
+  );
+  if (!matches.length) return [];
+  if (subjectName) {
+    const subMatches = matches.filter(r => (r.subjectName || "").trim().toLowerCase() === subjectName.trim().toLowerCase());
+    if (subMatches.length) return subMatches.slice().reverse();
+  }
+  return matches.slice().reverse();
+}
+
+function downloadRecapRecordByIndex(recordIdx) {
+  const rec = appState.recapRecords[recordIdx];
+  if (!rec) return;
+  lastExportedPayload = rec;
+  triggerResultDownloads(rec);
+}
+
+function hideLockedResultRecovery() {
+  const box = document.getElementById("lockedResultRecoveryBox");
+  if (!box) return;
+  box.innerHTML = "";
+  box.classList.add("hidden");
+}
+
+function showLockedResultRecovery(cls, st, sub) {
+  const box = document.getElementById("lockedResultRecoveryBox");
+  if (!box || !cls || !st) return;
+
+  const matchedRecords = findStudentSavedResults(cls.name, st.name, sub ? sub.id : "", sub ? sub.name : "");
+  let linksHtml = "";
+
+  if (matchedRecords.length > 0) {
+    linksHtml = matchedRecords.map(rec => {
+      const globalIdx = appState.recapRecords.lastIndexOf(rec);
+      const safeFile = `Hasil_${rec.className}_${rec.studentName}_${rec.subjectName}`.replace(/[^a-zA-Z0-9_-]/g, "_") + ".xls";
+      const submittedLabel = rec.submittedAt ? new Date(rec.submittedAt).toLocaleString("id-ID") : (rec.examDate || "");
+      return `
+        <div style="margin-top:8px; padding:10px; border-radius:10px; background:rgba(4,20,31,0.85); border:1px solid rgba(255,255,255,0.12);">
+          <div style="font-size:0.86rem;"><strong>Mapel:</strong> ${escapeHtml(rec.subjectName || "-")} • <strong>Skor PG:</strong> ${rec.pgEarnedScore} / ${rec.pgMaxScore}</div>
+          <div class="muted" style="font-size:0.78rem;">Waktu selesai: ${escapeHtml(submittedLabel)}</div>
+          <button type="button" class="recovery-link-btn" onclick="downloadRecapRecordByIndex(${globalIdx})">
+            📥 Unduh Ulang Hasil Ujian (${escapeHtml(safeFile)})
+          </button>
+        </div>
+      `;
+    }).join("");
+  } else {
+    linksHtml = `<div class="muted" style="margin-top:6px;">Belum ada salinan hasil tersimpan di perangkat ini untuk peserta tersebut. Hubungi Guru/Pengawas jika file hasil terhapus.</div>`;
+  }
+
+  box.innerHTML = `
+    <div style="font-weight:700; color:#6ee7b7; font-size:0.92rem;">📄 Hasil Ujian Tersimpan (${escapeHtml(st.name)} - ${escapeHtml(cls.name)})</div>
+    <div class="muted" style="font-size:0.8rem; margin-top:2px;">Karena token sudah terkunci, ujian tidak dapat dibuka ulang. Gunakan tautan di bawah untuk mengunduh kembali berkas nilai:</div>
+    ${linksHtml}
+  `;
+  box.classList.remove("hidden");
+}
+
+function populateStudentSelectors() {
+  const selClass = document.getElementById("selClass");
+  selClass.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+  appState.classes.forEach(cls => {
+    const opt = document.createElement("option");
+    opt.value = cls.id;
+    opt.textContent = cls.name;
+    selClass.appendChild(opt);
+  });
+  onStudentClassChange();
+
+  const selSub = document.getElementById("selSubject");
+  selSub.innerHTML = "";
+  const activeSubs = appState.subjects.filter(s => s.active);
+  if (activeSubs.length === 0) {
+    selSub.innerHTML = '<option value="">(Belum ada mata pelajaran aktif)</option>';
+    document.getElementById("subjectHint").textContent = "Hubungi Guru/Pengawas untuk mengaktifkan mata pelajaran.";
+  } else {
+    activeSubs.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      const durMin = parseInt(s.durationMinutes, 10) || 0;
+      const durLabel = durMin > 0 ? ` • ${durMin} Menit` : " • Tanpa Batas Waktu";
+      opt.textContent = `${s.name} (${s.questions.length} Soal${durLabel})`;
+      selSub.appendChild(opt);
+    });
+    document.getElementById("subjectHint").textContent = "";
+  }
+}
+
+function onStudentClassChange() {
+  hideLockedResultRecovery();
+  document.getElementById("studentLoginAlert").classList.add("hidden");
+  const clsId = document.getElementById("selClass").value;
+  const selStd = document.getElementById("selStudent");
+  selStd.innerHTML = '<option value="">-- Pilih Nama Peserta --</option>';
+  const cls = appState.classes.find(c => c.id === clsId);
+  if (!cls) return;
+  cls.students.forEach(st => {
+    const opt = document.createElement("option");
+    opt.value = st.id;
+    opt.textContent = st.name + (st.tokenActive === false ? " (Token Terkunci/Nonaktif)" : "");
+    selStd.appendChild(opt);
+  });
+  onStudentNameChange();
+}
+
+function onStudentNameChange() {
+  hideLockedResultRecovery();
+  document.getElementById("studentLoginAlert").classList.add("hidden");
+  const clsId = document.getElementById("selClass").value;
+  const stdId = document.getElementById("selStudent").value;
+  const cls = appState.classes.find(c => c.id === clsId);
+  const st = cls ? cls.students.find(s => s.id === stdId) : null;
+  const wrap = document.getElementById("tokenInputWrapper");
+  if (st && st.tokenActive === false && !st.token) wrap.classList.add("hidden");
+  else wrap.classList.remove("hidden");
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startStudentExam() {
+  const alertBox = document.getElementById("studentLoginAlert");
+  alertBox.classList.add("hidden");
+  hideLockedResultRecovery();
+
+  const clsId = document.getElementById("selClass").value;
+  const stdId = document.getElementById("selStudent").value;
+  const subId = document.getElementById("selSubject").value;
+  const examDate = document.getElementById("inpExamDate").value;
+  const inputToken = document.getElementById("inpStudentToken").value.trim();
+
+  if (!clsId || !stdId) {
+    alertBox.textContent = "Harap pilih Kelas dan Nama terlebih dahulu.";
+    alertBox.classList.remove("hidden");
+    return;
+  }
+
+  const cls = appState.classes.find(c => c.id === clsId);
+  const st = cls ? cls.students.find(s => s.id === stdId) : null;
+  const subAny = appState.subjects.find(s => s.id === subId);
+
+  if (st && !st.tokenActive) {
+    alertBox.textContent = "Token peserta sedang NONAKTIF atau sudah dikunci karena ujian telah selesai.";
+    alertBox.classList.remove("hidden");
+    showLockedResultRecovery(cls, st, subAny);
+    return;
+  }
+
+  if (!subId) {
+    alertBox.textContent = "Harap pilih Mapel terlebih dahulu.";
+    alertBox.classList.remove("hidden");
+    return;
+  }
+
+  const sub = appState.subjects.find(s => s.id === subId && s.active);
+
+  if (!sub || sub.questions.length === 0) {
+    alertBox.textContent = "Mata pelajaran belum aktif atau belum memiliki soal.";
+    alertBox.classList.remove("hidden");
+    return;
+  }
+
+  if ((st.token || "") !== inputToken) {
+    alertBox.textContent = "Token ujian salah. Periksa kembali token Anda.";
+    alertBox.classList.remove("hidden");
+    return;
+  }
+
+  let prepared = sub.questions.map((q, origIdx) => {
+    let mappedOptions = (q.options || []).map((optText, optOrigIdx) => ({
+      text: optText,
+      origIdx: optOrigIdx
+    })).filter(o => o.text && o.text.trim() !== "");
+
+    if (q.type === "pg" && sub.randomOpt) {
+      mappedOptions = shuffleArray(mappedOptions);
+    }
+
+    return {
+      origNumber: origIdx + 1,
+      id: q.id,
+      type: q.type,
+      text: q.text,
+      image: q.image || "",
+      score: parseFloat(q.score) || 1,
+      correctOrigIdx: q.correctIndex,
+      options: mappedOptions,
+      selectedOrigIdx: null,
+      essayAnswer: ""
+    };
+  });
+
+  if (sub.randomQ) prepared = shuffleArray(prepared);
+
+  const durMinutes = parseInt(sub.durationMinutes, 10) || 0;
+  const durSeconds = durMinutes > 0 ? durMinutes * 60 : 0;
+
+  examSession = {
+    startedAt: new Date().toISOString(),
+    examDate,
+    durationMinutes: durMinutes,
+    durationSec: durSeconds,
+    remainingSec: durSeconds,
+    elapsedSec: 0,
+    classId: cls.id,
+    className: cls.name,
+    studentId: st.id,
+    studentName: st.name,
+    tokenUsed: st.token,
+    subjectId: sub.id,
+    subjectName: sub.name,
+    questions: prepared,
+    currentIndex: 0
+  };
+
+  examSession.violationCount = 0;
+  try { localStorage.setItem("CBT_ACTIVE_EXAM_BACKUP_V2", JSON.stringify(examSession)); } catch (e) {}
+  updateViolationBadgeUI();
+  requestExamFullscreen();
+  applyExamProtectionClasses(true);
+
+  document.getElementById("examStudentMeta").textContent = `${st.name} • ${cls.name} • ${sub.name}`;
+  startExamClock();
+  renderCurrentQuestion();
+  showView("viewExam");
+}
+
+function isQuestionAnswered(q) {
+  return q.type === "pg" ? q.selectedOrigIdx !== null : (q.essayAnswer && q.essayAnswer.trim() !== "");
+}
+
+function renderCurrentQuestion() {
+  const idx = examSession.currentIndex;
+  const total = examSession.questions.length;
+  const q = examSession.questions[idx];
+
+  document.getElementById("examProgressText").textContent = `soal ${idx + 1} dari ${total}`;
+  updateClockDisplayUI();
+  document.getElementById("qTextDisplay").textContent = `${idx + 1}. ${q.text}`;
+
+  const qImg = document.getElementById("qImageDisplay");
+  if (q.image) { qImg.src = q.image; qImg.classList.remove("hidden"); }
+  else qImg.classList.add("hidden");
+
+  const optArea = document.getElementById("qOptionsArea");
+  const essayArea = document.getElementById("qEssayArea");
+  const letters = ["A", "B", "C", "D", "E", "F"];
+
+  if (q.type === "pg") {
+    optArea.classList.remove("hidden");
+    essayArea.classList.add("hidden");
+    optArea.innerHTML = "";
+    q.options.forEach((opt, displayIdx) => {
+      const isChecked = q.selectedOrigIdx === opt.origIdx;
+      const lbl = document.createElement("label");
+      lbl.className = "option-pill" + (isChecked ? " selected" : "");
+      lbl.innerHTML = `
+        <input type="radio" name="pg_opt" ${isChecked ? "checked" : ""} />
+        <span><strong>${letters[displayIdx] || (displayIdx + 1)}.</strong> ${escapeHtml(opt.text)}</span>
+      `;
+      lbl.onclick = () => {
+        q.selectedOrigIdx = opt.origIdx;
+        renderCurrentQuestion();
+      };
+      optArea.appendChild(lbl);
+    });
+  } else {
+    optArea.classList.add("hidden");
+    essayArea.classList.remove("hidden");
+    document.getElementById("essayAnswerBox").value = q.essayAnswer || "";
+  }
+
+  document.getElementById("btnPrevQ").disabled = idx === 0;
+  const nextBtn = document.getElementById("btnNextOrReviewQ");
+  nextBtn.textContent = idx === total - 1 ? "Tinjau & Selesai" : "Simpan & Lanjut";
+  renderNavGrid("qNavGrid", false);
+}
+
+function saveCurrentEssayAnswer() {
+  const q = examSession.questions[examSession.currentIndex];
+  if (q && q.type === "essay") {
+    q.essayAnswer = document.getElementById("essayAnswerBox").value;
+    renderNavGrid("qNavGrid", false);
+  }
+}
+
+function navigateQuestion(delta) {
+  const next = examSession.currentIndex + delta;
+  if (next >= 0 && next < examSession.questions.length) {
+    examSession.currentIndex = next;
+    renderCurrentQuestion();
+  }
+}
+
+function handleNextOrReview() {
+  if (examSession.currentIndex < examSession.questions.length - 1) {
+    examSession.currentIndex++;
+    renderCurrentQuestion();
+  } else {
+    openReviewModal();
+  }
+}
+
+function renderNavGrid(targetId, showUnansweredYellow) {
+  const grid = document.getElementById(targetId);
+  if (!grid || !examSession) return;
+  grid.innerHTML = "";
+  examSession.questions.forEach((q, i) => {
+    const ans = isQuestionAnswered(q);
+    const cell = document.createElement("div");
+    let cls = "q-cell";
+    if (ans) cls += " answered";
+    else if (showUnansweredYellow) cls += " unanswered-flag";
+    if (i === examSession.currentIndex) cls += " current";
+    cell.className = cls;
+    cell.textContent = i + 1;
+    cell.onclick = () => {
+      examSession.currentIndex = i;
+      renderCurrentQuestion();
+      showView("viewExam");
+    };
+    grid.appendChild(cell);
+  });
+}
+
+function openReviewModal() {
+  const total = examSession.questions.length;
+  const answeredCount = examSession.questions.filter(isQuestionAnswered).length;
+  document.getElementById("reviewCountLabel").textContent = `${answeredCount} / ${total} terjawab`;
+  updateClockDisplayUI();
+  document.getElementById("reviewHeadline").textContent =
+    answeredCount === total ? "Kamu telah menjawab semua soal" : `Terjawab ${answeredCount} dari ${total} soal`;
+
+  const list = document.getElementById("reviewSummaryList");
+  list.innerHTML = "";
+  examSession.questions.forEach((q, i) => {
+    const ans = isQuestionAnswered(q);
+    const row = document.createElement("div");
+    row.className = "flex-between";
+    row.style.padding = "6px 4px";
+    row.style.borderBottom = "1px solid rgba(255,255,255,0.08)";
+    row.innerHTML = `
+      <span>No. ${i + 1} (${q.type === "pg" ? "PG" : "Esai"})</span>
+      <span>${ans ? '<span class="badge badge-success">Terjawab</span>' : '<span class="badge badge-warning">Kosong</span>'}</span>
+    `;
+    list.appendChild(row);
+  });
+
+  renderNavGrid("reviewNavGrid", true);
+  showView("viewReview");
+}
+
+function finishAndExportExam(autoByTimeout = false) {
+  if (!autoByTimeout) {
+    if (!confirm("Simpan dan akhiri ujian sekarang? Setelah diklik, token akan terkunci.")) return;
+  }
+  if (elapsedTimerId) clearInterval(elapsedTimerId);
+
+  const cls = appState.classes.find(c => c.id === examSession.classId);
+  if (cls) {
+    const st = cls.students.find(s => s.id === examSession.studentId);
+    if (st) st.tokenActive = false;
+  }
+
+  let pgCount = 0;
+  let essayCount = 0;
+  let pgCorrectCount = 0;
+  let pgWrongCount = 0;
+  let pgEarnedScore = 0;
+  let pgMaxScore = 0;
+
+  const sortedByOrig = examSession.questions.slice().sort((a, b) => a.origNumber - b.origNumber);
+  const details = sortedByOrig.map(q => {
+    if (q.type === "pg") {
+      pgCount++;
+      pgMaxScore += q.score;
+      const isCorrect = q.selectedOrigIdx === q.correctOrigIdx;
+      if (isCorrect) { pgCorrectCount++; pgEarnedScore += q.score; }
+      else pgWrongCount++;
+      const chosenOpt = q.options.find(o => o.origIdx === q.selectedOrigIdx);
+      return {
+        nomorAsli: q.origNumber,
+        tipe: "PG",
+        pertanyaan: q.text,
+        jawabanSiswa: chosenOpt ? chosenOpt.text : "(Tidak dijawab)",
+        statusPG: isCorrect ? "BENAR" : "SALAH",
+        skorDiperoleh: isCorrect ? q.score : 0,
+        skorMaks: q.score
+      };
+    } else {
+      essayCount++;
+      return {
+        nomorAsli: q.origNumber,
+        tipe: "ESAI",
+        pertanyaan: q.text,
+        jawabanSiswa: q.essayAnswer || "(Tidak dijawab)",
+        statusPG: "MENUNGGU_GURU",
+        skorDiperoleh: null,
+        skorMaks: q.score
+      };
+    }
+  });
+
+  pgEarnedScore = Math.round(pgEarnedScore * 1000) / 1000;
+
+  const payload = {
+    appSignature: "CBT_OFFLINE_RESULT_V1",
+    submittedAt: new Date().toISOString(),
+    examDate: examSession.examDate,
+    className: examSession.className,
+    studentName: examSession.studentName,
+    token: examSession.tokenUsed,
+    subjectName: examSession.subjectName,
+    pgCount,
+    essayCount,
+    pgCorrectCount,
+    pgWrongCount,
+    pgEarnedScore,
+    pgMaxScore,
+    violationCount: examSession.violationCount || 0,
+    details
+  };
+
+  appState.recapRecords.push(payload);
+  saveAppState();
+  lastExportedPayload = payload;
+
+  document.getElementById("finishClockText").textContent = `Durasi Pakai: ${formatClock(examSession.elapsedSec)}`;
+  const card = document.getElementById("finishScoreCard");
+
+  if (pgCount > 0 && essayCount === 0) {
+    card.innerHTML = `
+      <div class="score-big">${pgEarnedScore} / ${pgMaxScore}</div>
+      <div style="font-size:1.1rem; font-weight:700; margin-bottom:8px;">Skor nilai: ${pgEarnedScore}</div>
+      <div>Total jawaban benar: <strong>${pgCorrectCount}</strong></div>
+      <div>Total jawab salah: <strong>${pgWrongCount}</strong></div>
+    `;
+  } else if (pgCount === 0 && essayCount > 0) {
+    card.innerHTML = `
+      <div style="font-size:1.2rem; font-weight:700; color:#fcd34d;">nilai kamu menunggu pemeriksaan guru</div>
+      <div class="muted" style="margin-top:6px;">Peserta: ${escapeHtml(payload.studentName)} • ${escapeHtml(payload.subjectName)}</div>
+    `;
+  } else {
+    card.innerHTML = `
+      <div class="score-big">${pgEarnedScore}</div>
+      <div style="font-size:1.05rem; font-weight:700; margin-bottom:6px;">Total Nilai Pilihan Ganda: ${pgEarnedScore} <span class="badge badge-warning">Nilai Sementara</span></div>
+      <div style="font-size:1.05rem; font-weight:700; color:#fcd34d;">nilai kamu menunggu pemeriksaan guru</div>
+      <div class="muted" style="margin-top:6px;">Benar PG: ${pgCorrectCount} • Salah PG: ${pgWrongCount}</div>
+    `;
+  }
+
+  ensureSecurityDefaults();
+  appState.deviceLockState.isLocked = false;
+  appState.deviceLockState.reason = "";
+  saveAppState();
+  try { localStorage.removeItem("CBT_ACTIVE_EXAM_BACKUP_V2"); } catch (e) {}
+  applyExamProtectionClasses(false);
+  exitExamFullscreen();
+
+  renderFinishGrid();
+  triggerResultDownloads(payload);
+  showView("viewFinish");
+}
+
+function renderFinishGrid() {
+  const grid = document.getElementById("finishNavGrid");
+  if (!grid || !lastExportedPayload) return;
+  grid.innerHTML = "";
+  lastExportedPayload.details.forEach(d => {
+    const cell = document.createElement("div");
+    cell.className = "q-cell " + (d.statusPG === "BENAR" ? "answered" : (d.statusPG === "SALAH" ? "unanswered-flag" : "current"));
+    cell.textContent = d.nomorAsli;
+    grid.appendChild(cell);
+  });
+}
+
+function exitStudentSession() {
+  examSession = null;
+  showView("viewRoleSelect");
+}
+
+function triggerResultDownloads(payload) {
+  const safeName = `${payload.className}_${payload.studentName}_${payload.subjectName}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+  const xlsHtml = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+    <head><meta charset="UTF-8"></head><body>
+    <table border="1">
+      <tr><th colspan="6">HASIL UJIAN MANDIRI OFFLINE</th></tr>
+      <tr><td>Nama Peserta</td><td>${escapeHtml(payload.studentName)}</td><td>Kelas</td><td>${escapeHtml(payload.className)}</td><td>Token</td><td>${escapeHtml(payload.token)}</td></tr>
+      <tr><td>Mata Pelajaran</td><td>${escapeHtml(payload.subjectName)}</td><td>Skor PG</td><td>${payload.pgEarnedScore}</td><td>Benar / Salah PG</td><td>${payload.pgCorrectCount} / ${payload.pgWrongCount}</td></tr>
+      <tr><th>No Soal</th><th>Tipe</th><th>Pertanyaan</th><th>Jawaban Siswa</th><th>Status</th><th>Skor</th></tr>
+      ${payload.details.map(d => `
+        <tr>
+          <td>${d.nomorAsli}</td>
+          <td>${d.tipe}</td>
+          <td>${escapeHtml(d.pertanyaan)}</td>
+          <td>${escapeHtml(d.jawabanSiswa)}</td>
+          <td>${d.statusPG}</td>
+          <td>${d.skorDiperoleh === null ? "Menunggu Guru" : d.skorDiperoleh}</td>
+        </tr>
+      `).join("")}
+    </table>
+    <!-- CBT_JSON_START:${JSON.stringify(payload)}:CBT_JSON_END -->
+    </body></html>
+  `;
+  downloadBlob(xlsHtml, `Hasil_${safeName}.xls`, "application/vnd.ms-excel");
+}
+
+function reDownloadLastResult() {
+  if (lastExportedPayload) triggerResultDownloads(lastExportedPayload);
+}
+
+function downloadBlob(content, filename, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 250);
+}
+
+function openAdminGate() {
+  if (currentAdmin) {
+    renderAdminDashboard();
+    showView("viewAdminDash");
+  } else {
+    document.getElementById("adminLoginAlert").classList.add("hidden");
+    populateRecoveryEmailsSelect();
+    showView("viewAdminLogin");
+  }
+}
+
+function doAdminLogin() {
+  const u = document.getElementById("admUser").value.trim();
+  const p = document.getElementById("admPass").value;
+  const found = appState.admins.find(a => a.username === u && a.password === p);
+  const alertBox = document.getElementById("adminLoginAlert");
+
+  if (!found) {
+    alertBox.textContent = "Username/NIP atau Password salah.";
+    alertBox.classList.remove("hidden");
+    return;
+  }
+  currentAdmin = found.username;
+  document.getElementById("loggedAdminName").textContent = currentAdmin;
+  renderAdminDashboard();
+  showView("viewAdminDash");
+}
+
+function logoutAdmin() {
+  currentAdmin = null;
+  showView("viewRoleSelect");
+}
+
+function toggleRecoveryBox() {
+  populateRecoveryEmailsSelect();
+  document.getElementById("recoveryBox").classList.toggle("hidden");
+}
+
+function populateRecoveryEmailsSelect() {
+  const sel = document.getElementById("selRecoveryEmail");
+  sel.innerHTML = "";
+  appState.recoveryEmails.forEach(em => {
+    const opt = document.createElement("option");
+    opt.value = em;
+    opt.textContent = em;
+    sel.appendChild(opt);
+  });
+}
+
+function sendRecoveryCode() {
+  const status = document.getElementById("recoveryStatus");
+  if (!navigator.onLine) {
+    status.textContent = "Perangkat sedang offline. Hubungkan ke internet untuk mengirim kode pemulihan.";
+    return;
+  }
+  const email = document.getElementById("selRecoveryEmail").value;
+  if (!email) { status.textContent = "Belum ada email pemulihan terdaftar."; return; }
+  pendingRecoveryCode = String(Math.floor(100000 + Math.random() * 900000));
+  document.getElementById("recoveryStep2").classList.remove("hidden");
+  status.innerHTML = `Kode verifikasi dikirim ke <strong>${escapeHtml(email)}</strong> (Kode: <strong>${pendingRecoveryCode}</strong>).`;
+}
+
+function verifyAndResetAdminPass() {
+  const code = document.getElementById("inpRecoveryCode").value.trim();
+  const newPass = document.getElementById("inpNewRecoveredPass").value.trim();
+  const status = document.getElementById("recoveryStatus");
+  if (!pendingRecoveryCode || code !== pendingRecoveryCode) { status.textContent = "Kode verifikasi tidak sesuai."; return; }
+  if (!newPass) { status.textContent = "Password baru tidak boleh kosong."; return; }
+  if (appState.admins.length > 0) appState.admins[0].password = newPass;
+  else appState.admins.push({ username: "admin", password: newPass });
+  saveAppState();
+  pendingRecoveryCode = null;
+  status.textContent = "Password berhasil direset! Silakan login kembali.";
+  document.getElementById("recoveryStep2").classList.add("hidden");
+}
+
+function switchAdminTab(tabId, btnEl) {
+  document.querySelectorAll(".admin-tab").forEach(el => el.classList.add("hidden"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(tabId).classList.remove("hidden");
+  btnEl.classList.add("active");
+  if (tabId === "tabSystem") refreshReadonlySourceCode();
+}
+
+function renderAdminDashboard() {
+  renderSubjectsTable();
+  renderClassesList();
+  renderRecapTable();
+  loadThemeFormValues();
+  renderAdminAccountsAndEmails();
+  refreshReadonlySourceCode();
+}
+
+function addSubject() {
+  const name = document.getElementById("newSubjectName").value.trim();
+  const durRaw = parseInt(document.getElementById("newSubjectDuration").value, 10);
+  const durationMinutes = (!isNaN(durRaw) && durRaw >= 0) ? durRaw : 60;
+  if (!name) return alert("Masukkan nama mata pelajaran.");
+  appState.subjects.push({
+    id: uid("sub"),
+    name,
+    durationMinutes,
+    active: true,
+    randomQ: document.getElementById("newSubRandQ").checked,
+    randomOpt: document.getElementById("newSubRandOpt").checked,
+    questions: []
+  });
+  document.getElementById("newSubjectName").value = "";
+  saveAppState();
+  renderSubjectsTable();
+}
+
+function updateSubjectDuration(subId, val) {
+  const s = appState.subjects.find(x => x.id === subId);
+  if (!s) return;
+  const parsed = parseInt(val, 10);
+  s.durationMinutes = (!isNaN(parsed) && parsed >= 0) ? parsed : 0;
+  saveAppState();
+}
+
+function renderSubjectsTable() {
+  const tbody = document.getElementById("subjectTableBody");
+  const edSel = document.getElementById("editorSubjectSelect");
+  const impSel = document.getElementById("importTargetSubject");
+  const prevEd = edSel.value;
+  const prevImp = impSel.value;
+
+  tbody.innerHTML = "";
+  edSel.innerHTML = "";
+  impSel.innerHTML = "";
+
+  appState.subjects.forEach(sub => {
+    const durVal = (sub.durationMinutes !== undefined && sub.durationMinutes !== null) ? sub.durationMinutes : 60;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${escapeHtml(sub.name)}</strong></td>
+      <td>${sub.questions.length} Soal</td>
+      <td>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <input type="number" min="0" step="1" value="${durVal}" style="width:76px; padding:5px 8px;"
+            onchange="updateSubjectDuration('${sub.id}', this.value)" />
+          <span class="muted">menit</span>
+        </div>
+        <small class="muted" style="font-size:0.74rem;">${durVal > 0 ? "Hitung mundur" : "Tanpa batas"}</small>
+      </td>
+      <td>
+        <label style="font-weight:normal; font-size:0.82rem;"><input type="checkbox" ${sub.randomQ ? "checked" : ""} onchange="toggleSubFlag('${sub.id}','randomQ',this.checked)" /> Acak Soal</label>
+        <label style="font-weight:normal; font-size:0.82rem;"><input type="checkbox" ${sub.randomOpt ? "checked" : ""} onchange="toggleSubFlag('${sub.id}','randomOpt',this.checked)" /> Acak Opsi</label>
+      </td>
+      <td>
+        <button class="btn btn-sm ${sub.active ? "btn-success" : "btn-outline"}" onclick="toggleSubjectActive('${sub.id}')">
+          ${sub.active ? "AKTIF" : "NONAKTIF"}
+        </button>
+      </td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteSubject('${sub.id}')">Hapus</button></td>
+    `;
+    tbody.appendChild(tr);
+    edSel.add(new Option(sub.name, sub.id));
+    impSel.add(new Option(sub.name, sub.id));
+  });
+
+  if (prevEd && appState.subjects.some(s => s.id === prevEd)) edSel.value = prevEd;
+  if (prevImp && appState.subjects.some(s => s.id === prevImp)) impSel.value = prevImp;
+  renderAdminQuestionList();
+}
+
+function toggleSubjectActive(subId) {
+  const s = appState.subjects.find(x => x.id === subId);
+  if (s) { s.active = !s.active; saveAppState(); renderSubjectsTable(); }
+}
+
+function toggleSubFlag(subId, flag, val) {
+  const s = appState.subjects.find(x => x.id === subId);
+  if (s) { s[flag] = val; saveAppState(); }
+}
+
+function deleteSubject(subId) {
+  if (!confirm("Hapus mata pelajaran ini beserta soalnya?")) return;
+  appState.subjects = appState.subjects.filter(s => s.id !== subId);
+  saveAppState();
+  renderSubjectsTable();
+}
+
+function toggleQuestionTypeFields() {
+  const t = document.getElementById("qTypeInput").value;
+  document.getElementById("pgFieldsBox").classList.toggle("hidden", t !== "pg");
+  document.getElementById("essayFieldsBox").classList.toggle("hidden", t !== "essay");
+}
+
+function selectAnswerKey(idx) {
+  document.getElementById("selectedKeyIndex").value = idx;
+  document.querySelectorAll(".key-btn").forEach(btn => {
+    const active = Number(btn.dataset.idx) === idx;
+    btn.classList.toggle("btn-success", active);
+    btn.classList.toggle("btn-outline", !active);
+  });
+}
+
+let currentQuestionImageBase64 = "";
+function previewAdminQuestionImage(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    currentQuestionImageBase64 = reader.result;
+    const img = document.getElementById("adminQImgPreview");
+    img.src = currentQuestionImageBase64;
+    img.classList.remove("hidden");
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveQuestion() {
+  const subId = document.getElementById("editorSubjectSelect").value;
+  const sub = appState.subjects.find(s => s.id === subId);
+  if (!sub) return alert("Pilih mata pelajaran terlebih dahulu.");
+
+  const type = document.getElementById("qTypeInput").value;
+  const text = document.getElementById("qTextInput").value.trim();
+  const score = parseFloat(document.getElementById("qScoreInput").value);
+  if (!text) return alert("Pertanyaan tidak boleh kosong.");
+  if (isNaN(score) || score <= 0) return alert("Skor harus angka positif (bulat atau pecahan).");
+
+  const options = [0, 1, 2, 3, 4].map(i => document.getElementById("opt" + i).value.trim());
+  const correctIndex = Number(document.getElementById("selectedKeyIndex").value) || 0;
+  const essayKey = document.getElementById("essayKeyInput").value.trim();
+  const editId = document.getElementById("editingQuestionId").value;
+
+  if (type === "pg" && options.filter(Boolean).length < 2) return alert("Minimal isi 2 opsi jawaban.");
+
+  const qObj = {
+    id: editId || uid("q"),
+    type, text,
+    image: currentQuestionImageBase64,
+    options: type === "pg" ? options : [],
+    correctIndex: type === "pg" ? correctIndex : 0,
+    essayKey: type === "essay" ? essayKey : "",
+    score
+  };
+
+  if (editId) {
+    const idx = sub.questions.findIndex(x => x.id === editId);
+    if (idx !== -1) sub.questions[idx] = qObj;
+  } else sub.questions.push(qObj);
+
+  saveAppState();
+  resetQuestionEditor();
+  renderSubjectsTable();
+}
+
+function resetQuestionEditor() {
+  document.getElementById("editingQuestionId").value = "";
+  document.getElementById("qTextInput").value = "";
+  document.getElementById("qScoreInput").value = "1";
+  [0, 1, 2, 3, 4].forEach(i => document.getElementById("opt" + i).value = "");
+  document.getElementById("essayKeyInput").value = "";
+  document.getElementById("qImageInput").value = "";
+  currentQuestionImageBase64 = "";
+  document.getElementById("adminQImgPreview").classList.add("hidden");
+  selectAnswerKey(0);
+}
+
+function applyBulkScoreToBank() {
+  const subId = document.getElementById("editorSubjectSelect").value;
+  const sub = appState.subjects.find(s => s.id === subId);
+  if (!sub || sub.questions.length === 0) return alert("Belum ada soal pada mata pelajaran ini.");
+
+  const targetType = document.getElementById("bulkBankTargetType").value;
+  const scoreVal = parseFloat(document.getElementById("bulkBankScoreVal").value);
+  if (isNaN(scoreVal) || scoreVal <= 0) return alert("Masukkan skor positif yang valid.");
+
+  let updated = 0;
+  sub.questions.forEach(q => {
+    if (targetType === "all" || q.type === targetType) {
+      q.score = scoreVal;
+      updated++;
+    }
+  });
+
+  if (updated === 0) return alert("Tidak ada soal yang cocok dengan filter tipe.");
+  saveAppState();
+  renderAdminQuestionList();
+  alert(`Skor ${scoreVal} berhasil diterapkan sekaligus ke ${updated} soal.`);
+}
+
+function renderAdminQuestionList() {
+  const container = document.getElementById("adminQuestionList");
+  const subId = document.getElementById("editorSubjectSelect").value;
+  const sub = appState.subjects.find(s => s.id === subId);
+  container.innerHTML = "";
+  if (!sub || sub.questions.length === 0) {
+    container.innerHTML = '<p class="muted">Belum ada soal pada mata pelajaran ini.</p>';
+    return;
+  }
+
+  sub.questions.forEach((q, idx) => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.style.background = "rgba(5,24,36,0.85)";
+    const keyButtonsHtml = q.type === "pg"
+      ? q.options.map((o, oIdx) => o ? `
+          <button class="btn btn-sm ${q.correctIndex === oIdx ? "btn-success" : "btn-outline"}"
+            onclick="quickSetQuestionKey('${sub.id}','${q.id}',${oIdx})">
+            ${q.correctIndex === oIdx ? "✓ Kunci: " : ""}${escapeHtml(o)}
+          </button>` : "").join(" ")
+      : `<span class="badge badge-warning">Soal Esai (Koreksi Guru)</span>`;
+
+    div.innerHTML = `
+      <div class="flex-between">
+        <strong>No. ${idx + 1} [${q.type.toUpperCase()}] — Skor: ${q.score}</strong>
+        <div class="flex-gap">
+          <button class="btn btn-sm btn-outline" onclick="editExistingQuestion('${sub.id}','${q.id}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteQuestion('${sub.id}','${q.id}')">Hapus</button>
+        </div>
+      </div>
+      <p style="margin:8px 0; white-space:pre-wrap;">${escapeHtml(q.text)}</p>
+      ${q.image ? `<img src="${q.image}" class="img-preview" />` : ""}
+      <div class="flex-gap" style="margin-top:6px;">${keyButtonsHtml}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function quickSetQuestionKey(subId, qId, keyIdx) {
+  const sub = appState.subjects.find(s => s.id === subId);
+  const q = sub ? sub.questions.find(x => x.id === qId) : null;
+  if (q) { q.correctIndex = keyIdx; saveAppState(); renderAdminQuestionList(); }
+}
+
+function editExistingQuestion(subId, qId) {
+  const sub = appState.subjects.find(s => s.id === subId);
+  const q = sub ? sub.questions.find(x => x.id === qId) : null;
+  if (!q) return;
+  document.getElementById("editingQuestionId").value = q.id;
+  document.getElementById("qTypeInput").value = q.type;
+  toggleQuestionTypeFields();
+  document.getElementById("qTextInput").value = q.text;
+  document.getElementById("qScoreInput").value = q.score;
+  currentQuestionImageBase64 = q.image || "";
+  const prevImg = document.getElementById("adminQImgPreview");
+  if (currentQuestionImageBase64) { prevImg.src = currentQuestionImageBase64; prevImg.classList.remove("hidden"); }
+  else prevImg.classList.add("hidden");
+  if (q.type === "pg") {
+    [0, 1, 2, 3, 4].forEach(i => document.getElementById("opt" + i).value = (q.options && q.options[i]) || "");
+    selectAnswerKey(q.correctIndex || 0);
+  } else {
+    document.getElementById("essayKeyInput").value = q.essayKey || "";
+  }
+}
+
+function deleteQuestion(subId, qId) {
+  const sub = appState.subjects.find(s => s.id === subId);
+  if (!sub) return;
+  sub.questions = sub.questions.filter(q => q.id !== qId);
+  saveAppState();
+  renderSubjectsTable();
+}
+
+async function handleDocxUpload(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  if (file.name.toLowerCase().endsWith(".txt")) {
+    document.getElementById("bulkPasteInput").value = await file.text();
+    parseBulkTextToPreview();
+    return;
+  }
+  if (file.name.toLowerCase().endsWith(".pdf")) {
+    try {
+      const buf = await file.arrayBuffer();
+      const extracted = await extractTextFromPdfArrayBuffer(buf);
+      if (!extracted.trim()) throw new Error("Teks tidak terbaca (kemungkinan PDF hasil scan).");
+      document.getElementById("bulkPasteInput").value = extracted;
+      parseBulkTextToPreview();
+    } catch (err) {
+      alert("Gagal membaca .pdf otomatis: " + err.message + ". Salin teks soal lalu tempel ke kotak di samping.");
+    }
+    return;
+  }
+  try {
+    const buf = await file.arrayBuffer();
+    document.getElementById("bulkPasteInput").value = await extractTextFromDocxArrayBuffer(buf);
+    parseBulkTextToPreview();
+  } catch (err) {
+    alert("Gagal membaca .docx otomatis: " + err.message + ". Salin-tempel teks ke kotak di samping.");
+  }
+}
+
+
+async function extractTextFromPdfArrayBuffer(arrayBuffer) {
+  const bytes = new Uint8Array(arrayBuffer);
+  const rawLatin = new TextDecoder("latin1").decode(bytes);
+  const chunks = [];
+  const streamRegex = /stream[\r\n]+([\s\S]*?)[\r\n]+endstream/g;
+  let match;
+  while ((match = streamRegex.exec(rawLatin)) !== null) {
+    const streamStr = match[1];
+    let textContent = streamStr;
+    if (typeof DecompressionStream !== "undefined") {
+      try {
+        const compBytes = new Uint8Array(streamStr.length);
+        for (let i = 0; i < streamStr.length; i++) compBytes[i] = streamStr.charCodeAt(i) & 0xff;
+        const ds = new DecompressionStream("deflate");
+        const writer = ds.writable.getWriter();
+        writer.write(compBytes);
+        writer.close();
+        const decompBuf = await new Response(ds.readable).arrayBuffer();
+        textContent = new TextDecoder("latin1").decode(decompBuf);
+      } catch (e) {}
+    }
+    const tjMatches = textContent.match(/\(([^()\\]|\\.)*\)\s*Tj/g) || [];
+    tjMatches.forEach(m => {
+      const inner = m.replace(/^\(/, "").replace(/\)\s*Tj$/, "").replace(/\\([()\\])/g, "$1");
+      if (inner.trim()) chunks.push(inner);
+    });
+    const tjArrMatches = textContent.match(/\[([\s\S]*?)\]\s*TJ/g) || [];
+    tjArrMatches.forEach(arr => {
+      const parts = arr.match(/\(([^()\\]|\\.)*\)/g) || [];
+      const joined = parts.map(p => p.slice(1, -1).replace(/\\([()\\])/g, "$1")).join("");
+      if (joined.trim()) chunks.push(joined);
+    });
+  }
+  return chunks.join("\n");
+}
+
+async function extractTextFromDocxArrayBuffer(arrayBuffer) {
+  const view = new DataView(arrayBuffer);
+  const u8 = new Uint8Array(arrayBuffer);
+  let eocdOffset = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+  }
+  if (eocdOffset === -1) throw new Error("Arsip DOCX tidak valid.");
+  const cdOffset = view.getUint32(eocdOffset + 16, true);
+  const totalEntries = view.getUint16(eocdOffset + 10, true);
+  let ptr = cdOffset;
+  const decoder = new TextDecoder("utf-8");
+
+  for (let e = 0; e < totalEntries; e++) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const compMethod = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localHeaderOffset = view.getUint32(ptr + 42, true);
+    const fileName = decoder.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
+
+    if (fileName === "word/document.xml") {
+      const lNameLen = view.getUint16(localHeaderOffset + 26, true);
+      const lExtraLen = view.getUint16(localHeaderOffset + 28, true);
+      const dataStart = localHeaderOffset + 30 + lNameLen + lExtraLen;
+      const compData = u8.subarray(dataStart, dataStart + compSize);
+      let xmlBytes;
+      if (compMethod === 0) xmlBytes = compData;
+      else if (compMethod === 8 && typeof DecompressionStream !== "undefined") {
+        const ds = new DecompressionStream("deflate-raw");
+        const writer = ds.writable.getWriter();
+        writer.write(compData);
+        writer.close();
+        xmlBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      } else throw new Error("Browser tidak mendukung deflate-raw.");
+      const doc = new DOMParser().parseFromString(decoder.decode(xmlBytes), "application/xml");
+      return Array.from(doc.getElementsByTagName("w:p"))
+        .map(p => Array.from(p.getElementsByTagName("w:t")).map(t => t.textContent).join(""))
+        .filter(l => l.trim() !== "").join("\n");
+    }
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+  throw new Error("word/document.xml tidak ditemukan.");
+}
+
+async function fetchGoogleForm() {
+  const url = document.getElementById("gformUrlInput").value.trim();
+  if (!url) return alert("Masukkan tautan Google Form.");
+  if (!navigator.onLine) return alert("Memerlukan koneksi internet.");
+  try {
+    const res = await fetch(url);
+    const html = await res.text();
+    const match = html.match(/FB_PUBLIC_LOAD_DATA_\s*=\s*(\[[\s\S]*?\]);/);
+    if (!match) throw new Error("Form tidak publik.");
+    const data = JSON.parse(match[1]);
+    const items = (data[1] && data[1][1]) || [];
+    const lines = [];
+    let num = 1;
+    items.forEach(item => {
+      const title = item[1];
+      const qType = item[3];
+      const sub = item[4] && item[4][0];
+      if (!title) return;
+      if (sub && Array.isArray(sub[1]) && sub[1].length > 0) {
+        lines.push(`${num}. ${title}`);
+        const letters = ["A", "B", "C", "D", "E"];
+        sub[1].forEach((opt, i) => { if (opt[0]) lines.push(`${letters[i] || "Opsi"}. ${opt[0]}`); });
+        num++;
+      } else if (qType === 0 || qType === 1) {
+        lines.push(`${num}. ${title} [ESAI]`);
+        num++;
+      }
+    });
+    document.getElementById("bulkPasteInput").value = lines.join("\n");
+    parseBulkTextToPreview();
+  } catch (e) {
+    alert("Gagal mengambil form langsung: " + e.message + ". Silakan salin-tempel teks soal ke kotak.");
+  }
+}
+
+function parseBulkTextToPreview() {
+  const raw = document.getElementById("bulkPasteInput").value.trim();
+  if (!raw) return alert("Teks soal kosong.");
+  const initialScoreInput = parseFloat(document.getElementById("importDefaultScoreVal")?.value);
+  const defaultScore = (!isNaN(initialScoreInput) && initialScoreInput > 0) ? initialScoreInput : 1;
+
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const parsed = [];
+  let current = null;
+  const letterMap = { A: 0, B: 1, C: 2, D: 3, E: 4 };
+
+  lines.forEach(line => {
+    const qMatch = line.match(/^(\d+)[\.\)]\s*(.+)$/);
+    const optMatch = line.match(/^(\*?)([A-Ea-e])[\.\)]\s*(.+)$/);
+    const keyMatch = line.match(/^(?:Kunci|Jawaban)\s*[:=]\s*([A-Ea-e])/i);
+
+    if (qMatch) {
+      if (current) parsed.push(current);
+      const isEssay = /\[ESAI\]/i.test(qMatch[2]);
+      current = {
+        id: uid("q"),
+        type: isEssay ? "essay" : "pg",
+        text: qMatch[2].replace(/\[ESAI\]/gi, "").trim(),
+        image: "", options: [], correctIndex: 0, essayKey: "", score: defaultScore
+      };
+    } else if (optMatch && current) {
+      const hasStar = optMatch[1] === "*";
+      const idx = current.options.length;
+      current.options.push(optMatch[3].trim());
+      if (hasStar) current.correctIndex = idx;
+    } else if (keyMatch && current) {
+      const idx = letterMap[keyMatch[1].toUpperCase()];
+      if (idx !== undefined) current.correctIndex = idx;
+    } else if (current && current.options.length === 0) {
+      current.text += "\n" + line;
+    }
+  });
+  if (current) parsed.push(current);
+  parsed.forEach(q => { if (q.options.length === 0) q.type = "essay"; });
+  importedDraftQuestions = parsed;
+  renderImportPreview();
+}
+
+function applyBulkScoreToImportPreview() {
+  if (importedDraftQuestions.length === 0) return alert("Belum ada soal pada pratinjau impor.");
+  const targetType = document.getElementById("bulkImportTargetType").value;
+  const scoreVal = parseFloat(document.getElementById("bulkImportScoreVal").value);
+  if (isNaN(scoreVal) || scoreVal <= 0) return alert("Masukkan skor positif yang valid.");
+
+  let updated = 0;
+  importedDraftQuestions.forEach(q => {
+    if (targetType === "all" || q.type === targetType) {
+      q.score = scoreVal;
+      updated++;
+    }
+  });
+
+  if (updated === 0) return alert("Tidak ada soal pratinjau yang cocok dengan filter tipe.");
+  renderImportPreview();
+  alert(`Skor ${scoreVal} berhasil diterapkan ke ${updated} soal di pratinjau.`);
+}
+
+function renderImportPreview() {
+  const sec = document.getElementById("importPreviewSection");
+  const list = document.getElementById("importPreviewList");
+  list.innerHTML = "";
+  if (importedDraftQuestions.length === 0) { sec.classList.add("hidden"); return alert("Format soal tidak terdeteksi."); }
+  sec.classList.remove("hidden");
+
+  importedDraftQuestions.forEach((q, idx) => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.style.background = "rgba(5,24,36,0.85)";
+    const keyBtns = q.type === "pg"
+      ? q.options.map((o, oIdx) => `
+          <button type="button" class="btn btn-sm ${q.correctIndex === oIdx ? "btn-success" : "btn-outline"}"
+            onclick="setDraftImportKey(${idx}, ${oIdx})">
+            ${q.correctIndex === oIdx ? "✓ Kunci: " : ""}${escapeHtml(o)}
+          </button>`).join(" ")
+      : '<span class="badge badge-warning">Esai</span>';
+
+    div.innerHTML = `
+      <div class="flex-between">
+        <strong>#${idx + 1} (${q.type.toUpperCase()})</strong>
+        <label style="margin:0; font-size:0.82rem;">Skor:
+          <input type="number" step="any" value="${q.score}" style="width:75px; padding:4px 6px;"
+            onchange="importedDraftQuestions[${idx}].score = parseFloat(this.value) || 1" />
+        </label>
+      </div>
+      <p style="margin:6px 0;">${escapeHtml(q.text)}</p>
+      <div class="flex-gap">${keyBtns}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function setDraftImportKey(qIdx, optIdx) {
+  importedDraftQuestions[qIdx].correctIndex = optIdx;
+  renderImportPreview();
+}
+
+function commitImportedQuestions() {
+  const subId = document.getElementById("importTargetSubject").value;
+  const sub = appState.subjects.find(s => s.id === subId);
+  if (!sub) return alert("Pilih mata pelajaran tujuan.");
+  sub.questions.push(...importedDraftQuestions);
+  importedDraftQuestions = [];
+  document.getElementById("importPreviewSection").classList.add("hidden");
+  document.getElementById("bulkPasteInput").value = "";
+  saveAppState();
+  renderSubjectsTable();
+  alert("Soal berhasil dimasukkan ke bank soal!");
+}
+
+function addClassRoom() {
+  const name = document.getElementById("newClassName").value.trim();
+  if (!name) return alert("Masukkan nama kelas.");
+  appState.classes.push({ id: uid("cls"), name, students: [] });
+  document.getElementById("newClassName").value = "";
+  saveAppState();
+  renderClassesList();
+}
+
+function deleteClassRoom(clsId) {
+  if (!confirm("Hapus kelas ini?")) return;
+  appState.classes = appState.classes.filter(c => c.id !== clsId);
+  saveAppState();
+  renderClassesList();
+}
+
+function addStudentToClass(clsId) {
+  const name = document.getElementById("addStdName_" + clsId).value.trim();
+  const token = document.getElementById("addStdTok_" + clsId).value.trim() || ("TKN" + Math.floor(100 + Math.random() * 900));
+  if (!name) return alert("Masukkan nama peserta.");
+  const cls = appState.classes.find(c => c.id === clsId);
+  if (cls) { cls.students.push({ id: uid("std"), name, token, tokenActive: true }); saveAppState(); renderClassesList(); }
+}
+
+function editStudentToken(clsId, stdId) {
+  const cls = appState.classes.find(c => c.id === clsId);
+  const st = cls ? cls.students.find(s => s.id === stdId) : null;
+  if (!st) return;
+  const nextTok = prompt(`Edit Token Masuk untuk ${st.name}:`, st.token);
+  if (nextTok !== null) { st.token = nextTok.trim(); saveAppState(); renderClassesList(); }
+}
+
+function toggleStudentTokenActive(clsId, stdId) {
+  const cls = appState.classes.find(c => c.id === clsId);
+  const st = cls ? cls.students.find(s => s.id === stdId) : null;
+  if (st) { st.tokenActive = !st.tokenActive; saveAppState(); renderClassesList(); }
+}
+
+function deleteStudent(clsId, stdId) {
+  const cls = appState.classes.find(c => c.id === clsId);
+  if (cls) { cls.students = cls.students.filter(s => s.id !== stdId); saveAppState(); renderClassesList(); }
+}
+
+function renderClassesList() {
+  const container = document.getElementById("classListContainer");
+  container.innerHTML = "";
+  appState.classes.forEach(cls => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.background = "rgba(5,24,36,0.85)";
+    card.innerHTML = `
+      <div class="flex-between" style="margin-bottom:10px;">
+        <strong>Kelas: ${escapeHtml(cls.name)} (${cls.students.length} Peserta)</strong>
+        <button class="btn btn-sm btn-danger" onclick="deleteClassRoom('${cls.id}')">Hapus Kelas</button>
+      </div>
+      <div class="flex-gap" style="margin-bottom:10px;">
+        <input type="text" id="addStdName_${cls.id}" placeholder="Nama peserta baru..." style="max-width:240px;" />
+        <input type="text" id="addStdTok_${cls.id}" placeholder="Token (kosong = otomatis)" style="max-width:190px;" />
+        <button class="btn btn-sm btn-success" onclick="addStudentToClass('${cls.id}')">+ Tambah Peserta</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Nama Peserta</th><th>Token Ujian</th><th>Status Token</th><th>Aksi</th></tr></thead>
+          <tbody>
+            ${cls.students.map(st => `
+              <tr>
+                <td>${escapeHtml(st.name)}</td>
+                <td><code>${escapeHtml(st.token)}</code> <button class="btn btn-sm btn-outline" onclick="editStudentToken('${cls.id}','${st.id}')">Edit Token</button></td>
+                <td>
+                  <button class="btn btn-sm ${st.tokenActive ? "btn-success" : "btn-warning"}" onclick="toggleStudentTokenActive('${cls.id}','${st.id}')">
+                    ${st.tokenActive ? "AKTIF" : "NONAKTIF"}
+                  </button>
+                </td>
+                <td><button class="btn btn-sm btn-danger" onclick="deleteStudent('${cls.id}','${st.id}')">Hapus</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+async function importStudentResultFiles(ev) {
+  const files = Array.from(ev.target.files || []);
+  let importedCount = 0;
+  for (const file of files) {
+    const text = await file.text();
+    let payload = null;
+    try {
+      const m = text.match(/<!-- CBT_JSON_START:([\s\S]*?):CBT_JSON_END -->/);
+      payload = m ? JSON.parse(m[1]) : JSON.parse(text);
+    } catch (e) {}
+    if (payload && payload.appSignature === "CBT_OFFLINE_RESULT_V1") {
+      appState.recapRecords.push(payload);
+      importedCount++;
+    }
+  }
+  saveAppState();
+  renderRecapTable();
+  alert(`Berhasil mengimpor ${importedCount} berkas hasil ujian.`);
+}
+
+const CRC32_TABLE = (() => {
+  const tbl = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    tbl[i] = c >>> 0;
+  }
+  return tbl;
+})();
+
+function calcCrc32(bytes) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function buildZipArchiveBytes(entries) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  entries.forEach(entry => {
+    const nameBytes = enc.encode(entry.name);
+    const dataBytes = entry.data instanceof Uint8Array ? entry.data : enc.encode(String(entry.data));
+    const crc = calcCrc32(dataBytes);
+    const size = dataBytes.length;
+
+    const localHeader = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(localHeader.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+    localHeader.set(nameBytes, 30);
+
+    localParts.push(localHeader, dataBytes);
+
+    const centralHeader = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(centralHeader.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    centralHeader.set(nameBytes, 46);
+
+    centralParts.push(centralHeader);
+    offset += localHeader.length + dataBytes.length;
+  });
+
+  const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  const totalLen = offset + centralSize + eocd.length;
+  const out = new Uint8Array(totalLen);
+  let pos = 0;
+  for (const part of [...localParts, ...centralParts, eocd]) {
+    out.set(part, pos);
+    pos += part.length;
+  }
+  return out;
+}
+
+function xmlEscape(val) {
+  return String(val ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function colIndexToLetter(colIdx) {
+  let n = colIdx + 1;
+  let res = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    res = String.fromCharCode(65 + rem) + res;
+    n = Math.floor((n - 1) / 26);
+  }
+  return res;
+}
+
+function buildXlsxBytes(sheetTitle, headers, rowsData) {
+  const colWidths = headers.map((h, cIdx) => {
+    let maxLen = String(h).length;
+    rowsData.forEach(r => {
+      const cellStr = String(r[cIdx] ?? "");
+      const longestLine = Math.max(...cellStr.split("\n").map(line => line.length), 0);
+      if (longestLine > maxLen) maxLen = longestLine;
+    });
+    return Math.min(Math.max(maxLen + 5, 12), 54);
+  });
+
+  const colsXml = colWidths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+
+  const titleRowXml = `<row r="1" ht="26" customHeight="1"><c r="A1" s="1" t="inlineStr"><is><t>${xmlEscape(sheetTitle)}</t></is></c></row>`;
+  const headerRowXml = `<row r="3" ht="22" customHeight="1">${
+    headers.map((h, cIdx) => `<c r="${colIndexToLetter(cIdx)}3" s="2" t="inlineStr"><is><t>${xmlEscape(h)}</t></is></c>`).join("")
+  }</row>`;
+
+  const dataRowsXml = rowsData.map((rowArr, rIdx) => {
+    const excelRow = rIdx + 4;
+    const isEven = rIdx % 2 === 1;
+    const cellsXml = rowArr.map((val, cIdx) => {
+      const ref = `${colIndexToLetter(cIdx)}${excelRow}`;
+      if (typeof val === "number" && !isNaN(val)) {
+        const styleId = isEven ? 6 : 4;
+        return `<c r="${ref}" s="${styleId}"><v>${val}</v></c>`;
+      }
+      const styleId = isEven ? 5 : 3;
+      return `<c r="${ref}" s="${styleId}" t="inlineStr"><is><t>${xmlEscape(val)}</t></is></c>`;
+    }).join("");
+    return `<row r="${excelRow}" ht="20" customHeight="1">${cellsXml}</row>`;
+  }).join("");
+
+  const lastRowNum = Math.max(4, rowsData.length + 3);
+  const lastColLetter = colIndexToLetter(Math.max(1, headers.length - 1));
+  const mergeEndLetter = colIndexToLetter(Math.max(1, headers.length));
+
+  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetViews>
+    <sheetView workbookViewId="0">
+      <pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>
+    </sheetView>
+  </sheetViews>
+  <cols>${colsXml}</cols>
+  <sheetData>
+    ${titleRowXml}
+    ${headerRowXml}
+    ${dataRowsXml}
+  </sheetData>
+  <mergeCells count="1">
+    <mergeCell ref="A1:${mergeEndLetter}1"/>
+  </mergeCells>
+  <autoFilter ref="A3:${lastColLetter}${lastRowNum}"/>
+</worksheet>`;
+
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="4">
+    <font><sz val="11"/><name val="Calibri"/><color theme="1"/></font>
+    <font><b/><sz val="14"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>
+    <font><b/><sz val="11"/><name val="Calibri"/><color rgb="FFFFFFFF"/></font>
+    <font><sz val="11"/><name val="Calibri"/><color rgb="FF1E293B"/></font>
+  </fonts>
+  <fills count="5">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F4C5C"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A5F"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+    </border>
+  </borders>
+  <cellXfs count="7">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" alignment="left" vertical="center"/>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" applyFont="1" applyFill="1" applyBorder="1" alignment="center" vertical="center" wrapText="1"/>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="1" applyFont="1" applyBorder="1" alignment="left" vertical="top" wrapText="1"/>
+    <xf numFmtId="0" fontId="3" fillId="0" borderId="1" applyFont="1" applyBorder="1" alignment="center" vertical="top"/>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1" alignment="left" vertical="top" wrapText="1"/>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" applyFont="1" applyFill="1" applyBorder="1" alignment="center" vertical="top"/>
+  </cellXfs>
+</styleSheet>`;
+
+  const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Rekap Nilai" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+  const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+  const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+  return buildZipArchiveBytes([
+    { name: "[Content_Types].xml", data: contentTypesXml },
+    { name: "_rels/.rels", data: rootRelsXml },
+    { name: "xl/workbook.xml", data: workbookXml },
+    { name: "xl/_rels/workbook.xml.rels", data: workbookRelsXml },
+    { name: "xl/styles.xml", data: stylesXml },
+    { name: "xl/worksheets/sheet1.xml", data: sheetXml }
+  ]);
+}
+
+function getRecapSubjectGroups() {
+  const groups = new Map();
+  (appState.recapRecords || []).forEach(rec => {
+    const subName = (rec.subjectName || "Tanpa Mapel").trim();
+    if (!groups.has(subName)) groups.set(subName, []);
+    groups.get(subName).push(rec);
+  });
+  return groups;
+}
+
+function renderRecapTable() {
+  const bar = document.getElementById("subjectRecapButtonsBar");
+  const container = document.getElementById("recapSummaryContainer");
+  const groups = getRecapSubjectGroups();
+
+  if (bar) {
+    if (groups.size === 0) {
+      bar.innerHTML = "";
+    } else {
+      bar.innerHTML = Array.from(groups.entries()).map(([subName, list]) => `
+        <button type="button" class="btn btn-sm btn-success" onclick="exportSubjectRecapExcel(${JSON.stringify(subName).replace(/"/g, "&quot;")})">
+          📥 Unduh Rekap ${escapeHtml(subName)} (${list.length})
+        </button>
+      `).join("");
+    }
+  }
+
+  if (!appState.recapRecords || appState.recapRecords.length === 0) {
+    container.innerHTML = '<p class="muted">Belum ada data rekap hasil ujian.</p>';
+    return;
+  }
+
+  let html = `<div class="table-wrap"><table class="recap-table"><thead><tr>
+    <th style="width:46px;">No</th>
+    <th>Kelas</th>
+    <th>Nama</th>
+    <th>Mapel</th>
+    <th style="text-align:center;">PG Benar</th>
+    <th style="text-align:center;">PG Salah</th>
+    <th style="text-align:center;">Skor PG</th>
+    <th>Jawaban Esai (Guru)</th>
+  </tr></thead><tbody>`;
+
+  appState.recapRecords.forEach((rec, idx) => {
+    const essayList = (rec.details || []).filter(d => d.tipe === "ESAI");
+    const esDet = essayList.length > 0
+      ? essayList.map(d => `<div style="margin-bottom:4px;"><strong>No.${d.nomorAsli}:</strong> ${escapeHtml(d.jawabanSiswa)}</div>`).join("")
+      : '<span class="muted">-</span>';
+    html += `
+      <tr>
+        <td class="num-cell">${idx + 1}</td>
+        <td>${escapeHtml(rec.className)}</td>
+        <td><strong>${escapeHtml(rec.studentName)}</strong></td>
+        <td>${escapeHtml(rec.subjectName)}</td>
+        <td class="num-cell"><span class="badge badge-success">${rec.pgCorrectCount}</span></td>
+        <td class="num-cell"><span class="badge badge-danger">${rec.pgWrongCount}</span></td>
+        <td class="num-cell"><strong>${rec.pgEarnedScore}</strong> <span class="muted">/ ${rec.pgMaxScore}</span></td>
+        <td style="font-size:0.82rem;">${esDet}</td>
+      </tr>
+    `;
+  });
+
+  html += "</tbody></table></div>";
+  container.innerHTML = html;
+}
+
+function exportSubjectRecapExcel(targetSubject) {
+  const groups = getRecapSubjectGroups();
+  const rawRecords = groups.get(targetSubject) || [];
+  if (rawRecords.length === 0) {
+    return alert(`Belum ada data rekap untuk mata pelajaran "${targetSubject}".`);
+  }
+
+  // Urutkan otomatis dari perolehan nilai tertinggi ke paling rendah (tie-breaker: jumlah benar PG terbanyak, lalu nama)
+  const records = rawRecords.slice().sort((a, b) => {
+    const scoreA = Number(a.pgEarnedScore) || 0;
+    const scoreB = Number(b.pgEarnedScore) || 0;
+    if (scoreB !== scoreA) return scoreB - scoreA;
+    const correctA = Number(a.pgCorrectCount) || 0;
+    const correctB = Number(b.pgCorrectCount) || 0;
+    if (correctB !== correctA) return correctB - correctA;
+    return String(a.studentName || "").localeCompare(String(b.studentName || ""), "id");
+  });
+
+  const headers = [
+    "No",
+    "Kelas",
+    "Nama",
+    "Mapel",
+    "Jumlah PG Benar",
+    "Jumlah PG Salah",
+    "Skor PG",
+    "Jawaban Esai (Guru)"
+  ];
+
+  const rowsData = records.map((rec, idx) => {
+    const jawabanEsai = (rec.details || [])
+      .filter(d => d.tipe === "ESAI")
+      .map(d => `[No.${d.nomorAsli}] ${d.jawabanSiswa}`)
+      .join("\n");
+    return [
+      idx + 1,
+      rec.className || "-",
+      rec.studentName || "-",
+      rec.subjectName || targetSubject,
+      Number(rec.pgCorrectCount) || 0,
+      Number(rec.pgWrongCount) || 0,
+      Number(rec.pgEarnedScore) || 0,
+      jawabanEsai || "-"
+    ];
+  });
+
+  const xlsxBytes = buildXlsxBytes(
+    `REKAP HASIL UJIAN - ${String(targetSubject).toUpperCase()}`,
+    headers,
+    rowsData
+  );
+  const safeSub = String(targetSubject).replace(/[^a-zA-Z0-9_-]/g, "_");
+  const dateStr = new Date().toISOString().slice(0, 10);
+  downloadBlob(
+    xlsxBytes,
+    `Rekap_${safeSub}_${dateStr}.xlsx`,
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  );
+}
+
+function exportAllRecapExcel() {
+  const groups = getRecapSubjectGroups();
+  const firstSub = groups.keys().next().value;
+  if (!firstSub) return alert("Belum ada data rekap.");
+  exportSubjectRecapExcel(firstSub);
+}
+
+function clearRecapRecords() {
+  if (!confirm("Hapus semua rekap?")) return;
+  appState.recapRecords = [];
+  saveAppState();
+  renderRecapTable();
+}
+
+function loadThemeFormValues() {
+  const c = appState.config;
+  document.getElementById("cfgPrimaryColor").value = c.primaryColor || "#0f766e";
+  document.getElementById("cfgBgColor").value = c.bgColor || "#071e2b";
+  document.getElementById("cfgAppTitle").value = c.title || "";
+  document.getElementById("cfgAppIconEmoji").value = c.iconEmoji || "🎓";
+  document.getElementById("cfgMsgWelcomeTitle").value = c.msgWelcomeTitle || "";
+  document.getElementById("cfgMsgSalamSub").value = c.msgSalamSub || "";
+  document.getElementById("cfgBtnSalam1").value = c.btnSalam1 || "";
+  document.getElementById("cfgBtnSalam2").value = c.btnSalam2 || "";
+  document.getElementById("cfgMsgPrayHeading").value = c.msgPrayHeading || "";
+  document.getElementById("cfgMsgPrayArabic").value = c.msgPrayArabic || "";
+  document.getElementById("cfgMsgPrayLatin").value = c.msgPrayLatin || "";
+  document.getElementById("cfgMsgPrayText").value = c.msgPrayText || "";
+  document.getElementById("cfgBtnDonePray").value = c.btnDonePray || "";
+  document.getElementById("cfgMsgFillData").value = c.msgFillData || "";
+}
+
+function uploadBrandingImage(ev, key) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { appState.config[key] = reader.result; saveAppState(); alert("Gambar diperbarui!"); };
+  reader.readAsDataURL(file);
+}
+
+function clearBrandingImage(key) {
+  appState.config[key] = "";
+  saveAppState();
+  alert("Gambar dihapus.");
+}
+
+function saveThemeAndMessages() {
+  const c = appState.config;
+  c.primaryColor = document.getElementById("cfgPrimaryColor").value;
+  c.bgColor = document.getElementById("cfgBgColor").value;
+  c.title = document.getElementById("cfgAppTitle").value.trim() || "Ujian Mandiri Offline";
+  c.iconEmoji = document.getElementById("cfgAppIconEmoji").value.trim() || "🎓";
+  c.msgWelcomeTitle = document.getElementById("cfgMsgWelcomeTitle").value;
+  c.msgSalamSub = document.getElementById("cfgMsgSalamSub").value;
+  c.btnSalam1 = document.getElementById("cfgBtnSalam1").value;
+  c.btnSalam2 = document.getElementById("cfgBtnSalam2").value;
+  c.msgPrayHeading = document.getElementById("cfgMsgPrayHeading").value;
+  c.msgPrayArabic = document.getElementById("cfgMsgPrayArabic").value;
+  c.msgPrayLatin = document.getElementById("cfgMsgPrayLatin").value;
+  c.msgPrayText = document.getElementById("cfgMsgPrayText").value;
+  c.btnDonePray = document.getElementById("cfgBtnDonePray").value;
+  c.msgFillData = document.getElementById("cfgMsgFillData").value;
+  saveAppState();
+  alert("Tampilan dan pesan tersimpan!");
+}
+
+function renderAdminAccountsAndEmails() {
+  ensureSecurityDefaults();
+  const chkLock = document.getElementById("cfgEnableLockdown");
+  if (chkLock) {
+    chkLock.checked = appState.security.enableLockdown !== false;
+    document.getElementById("cfgEnableAntiScreenshot").checked = appState.security.enableAntiScreenshot !== false;
+    document.getElementById("cfgRequireFullscreen").checked = appState.security.requireFullscreen !== false;
+    document.getElementById("cfgQuickUnlockPin").value = appState.security.quickUnlockPin || "";
+    const statusBox = document.getElementById("deviceLockStatusBox");
+    if (appState.deviceLockState.isLocked) {
+      statusBox.innerHTML = `<span class="badge badge-danger">STATUS PERANGKAT: TERKUNCI</span> Peserta: <strong>${escapeHtml(appState.deviceLockState.studentName)}</strong> (${escapeHtml(appState.deviceLockState.reason)})`;
+    } else {
+      statusBox.innerHTML = `<span class="badge badge-success">STATUS PERANGKAT: NORMAL / TIDAK TERKUNCI</span>`;
+    }
+  }
+  document.getElementById("adminAccountsTable").innerHTML = appState.admins.map((a, i) => `
+    <tr>
+      <td>${escapeHtml(a.username)}</td>
+      <td>${escapeHtml(a.password)}</td>
+      <td>${appState.admins.length > 1 ? `<button class="btn btn-sm btn-danger" onclick="deleteAdminAccount(${i})">Hapus</button>` : '<span class="muted">Utama</span>'}</td>
+    </tr>
+  `).join("");
+
+  document.getElementById("recoveryEmailsTable").innerHTML = appState.recoveryEmails.map((em, i) => `
+    <tr>
+      <td>${escapeHtml(em)}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteRecoveryEmail(${i})">Hapus</button></td>
+    </tr>
+  `).join("");
+}
+
+function addAdminAccount() {
+  const u = document.getElementById("newAdminUser").value.trim();
+  const p = document.getElementById("newAdminPass").value.trim();
+  if (!u || !p) return alert("Isi username/NIP dan password.");
+  appState.admins.push({ username: u, password: p });
+  document.getElementById("newAdminUser").value = "";
+  document.getElementById("newAdminPass").value = "";
+  saveAppState();
+  renderAdminAccountsAndEmails();
+}
+
+function deleteAdminAccount(idx) { appState.admins.splice(idx, 1); saveAppState(); renderAdminAccountsAndEmails(); }
+
+function addRecoveryEmail() {
+  const em = document.getElementById("newRecoveryEmail").value.trim();
+  if (!em || !em.includes("@")) return alert("Email tidak valid.");
+  appState.recoveryEmails.push(em);
+  document.getElementById("newRecoveryEmail").value = "";
+  saveAppState();
+  renderAdminAccountsAndEmails();
+}
+
+function deleteRecoveryEmail(idx) { appState.recoveryEmails.splice(idx, 1); saveAppState(); renderAdminAccountsAndEmails(); }
+
+function refreshReadonlySourceCode() {
+  document.getElementById("readonlySourceBox").value = buildStandaloneHtmlString();
+  document.getElementById("customPluginCodeBox").value = appState.customPlugin || "";
+}
+
+function copySourceCode() {
+  const box = document.getElementById("readonlySourceBox");
+  box.select();
+  navigator.clipboard.writeText(box.value).then(() => alert("Kode berhasil disalin!")).catch(() => { document.execCommand("copy"); alert("Kode berhasil disalin!"); });
+}
+
+async function generatePluginWithGemini() {
+  const apiKey = document.getElementById("geminiApiKeyInput").value.trim();
+  const promptText = document.getElementById("aiFeaturePrompt").value.trim();
+  if (!navigator.onLine) return alert("Memerlukan koneksi internet.");
+  if (!apiKey) return alert("Masukkan API Key Gemini.");
+  if (!promptText) return alert("Tuliskan perintah fitur.");
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: `Buatkan HANYA kode JavaScript murni tanpa markdown untuk aplikasi HTML ujian offline dengan variabel appState. Fitur: ${promptText}` }] }] })
+    });
+    const data = await res.json();
+    const generated = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+    if (!generated) throw new Error("Respons kosong.");
+    document.getElementById("customPluginCodeBox").value = generated.replace(/```javascript|```js|```/g, "").trim();
+    alert("Skrip berhasil dibuat! Klik 'Terapkan Script Tambahan'.");
+  } catch (e) {
+    alert("Gagal terhubung ke Gemini: " + e.message);
+  }
+}
+
+function applyCustomExtensionScript() {
+  localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(appState));
+  const code = document.getElementById("customPluginCodeBox").value;
+  appState.customPlugin = code;
+  saveAppState();
+  try {
+    if (code.trim()) new Function(code)();
+    alert("Script tambahan diterapkan! Snapshot pemulihan tersimpan.");
+  } catch (err) {
+    alert("Error pada script: " + err.message + ". Gunakan 'Pulihkan Sebelum Ekstensi Terakhir'.");
+  }
+}
+
+function restorePreExtensionSnapshot() {
+  const snap = localStorage.getItem(SNAPSHOT_KEY);
+  if (!snap) return alert("Belum ada snapshot.");
+  appState = JSON.parse(snap);
+  saveAppState();
+  renderAdminDashboard();
+  alert("Dipulihkan ke kondisi sebelum ekstensi terakhir!");
+}
+
+function factoryResetAll() {
+  if (!confirm("Reset total ke setelan awal pabrik?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem(SNAPSHOT_KEY);
+  appState = JSON.parse(FACTORY_DEFAULT_RAW);
+  saveAppState();
+  renderAdminDashboard();
+  alert("Dikembalikan ke setelan awal pabrik.");
+}
+
+function buildStandaloneHtmlString() {
+  const cloneDoc = document.documentElement.cloneNode(true);
+  const embeddedTag = cloneDoc.querySelector("#APP_EMBEDDED_DATA");
+  if (embeddedTag) embeddedTag.textContent = "\n" + JSON.stringify(appState, null, 2) + "\n";
+  return "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+}
+
+function exportStandaloneHTML() {
+  downloadBlob(buildStandaloneHtmlString(), "Aplikasi_Ujian_Mandiri_Offline_v3_6.html", "text/html;charset=utf-8");
+}
+
+function escapeHtml(str) {
+  return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+applyBrandingAndMessages();
+showView("viewRoleSelect");
+ensureSecurityDefaults();
+if (appState.deviceLockState && appState.deviceLockState.isLocked) {
+  renderLockdownOverlay();
+}
+
+const GOOGLE_APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : "ping";
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (action === "get_recap") {
+    var sheet = ss.getSheetByName("Rekap_Ujian");
+    var records = [];
+    if (sheet && sheet.getLastRow() > 1) {
+      var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
+      rows.forEach(function(r) {
+        if (r[8]) {
+          try { records.push(JSON.parse(r[8])); } catch (err) {}
+        }
+      });
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, records: records }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, message: "CBT Online Web App aktif" }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var body = JSON.parse(e.postData.contents || "{}");
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName("Rekap_Ujian");
+    if (!sheet) {
+      sheet = ss.insertSheet("Rekap_Ujian");
+      sheet.appendRow(["Waktu Kirim", "Tanggal Ujian", "Kelas", "Nama Siswa", "Mapel", "Token", "Skor PG", "Benar / Salah", "Payload_JSON"]);
+    }
+    var payload = body.payload || body;
+    var essayText = (payload.details || []).filter(function(d) { return d.tipe === "ESAI"; })
+      .map(function(d) { return "[No." + d.nomorAsli + "] " + d.jawabanSiswa; }).join(" | ");
+    sheet.appendRow([
+      payload.submittedAt || new Date().toISOString(),
+      payload.examDate || "",
+      payload.className || "",
+      payload.studentName || "",
+      payload.subjectName || "",
+      payload.token || "",
+      payload.pgEarnedScore || 0,
+      (payload.pgCorrectCount || 0) + " / " + (payload.pgWrongCount || 0) + (essayText ? " | Esai: " + essayText : ""),
+      JSON.stringify(payload)
+    ]);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, saved: true }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+function ensureOnlineSyncDefaults() {
+  if (!appState.onlineSync) {
+    appState.onlineSync = {
+      enabled: false,
+      appsScriptUrl: "",
+      syncMode: "both",
+      lockTokenOnServer: true,
+      lastSyncAt: ""
+    };
+  }
+}
+
+function populateOnlineSyncUI() {
+  ensureOnlineSyncDefaults();
+  const s = appState.onlineSync;
+  const chk = document.getElementById("cfgOnlineSyncEnabled");
+  if (!chk) return;
+  chk.checked = Boolean(s.enabled);
+  document.getElementById("cfgAppsScriptUrl").value = s.appsScriptUrl || "";
+  document.getElementById("cfgOnlineSyncMode").value = s.syncMode || "both";
+  document.getElementById("cfgLockTokenOnServer").checked = s.lockTokenOnServer !== false;
+  const tplBox = document.getElementById("appsScriptTemplateBox");
+  if (tplBox && !tplBox.value) tplBox.value = GOOGLE_APPS_SCRIPT_TEMPLATE;
+  const statusEl = document.getElementById("onlineSyncStatusMsg");
+  if (statusEl) {
+    statusEl.textContent = s.lastSyncAt
+      ? "Status: Aktif (" + (s.enabled ? "Otomatis ke Google Sheets" : "Nonaktif") + ") • Sinkron terakhir: " + s.lastSyncAt
+      : "Status: " + (s.enabled ? "Siap mengirim ke Google Sheets" : "Mode lokal / unduh .xls");
+  }
+}
+
+function saveOnlineSyncConfig() {
+  ensureOnlineSyncDefaults();
+  appState.onlineSync.enabled = document.getElementById("cfgOnlineSyncEnabled").checked;
+  appState.onlineSync.appsScriptUrl = document.getElementById("cfgAppsScriptUrl").value.trim();
+  appState.onlineSync.syncMode = document.getElementById("cfgOnlineSyncMode").value;
+  appState.onlineSync.lockTokenOnServer = document.getElementById("cfgLockTokenOnServer").checked;
+  saveAppState();
+  populateOnlineSyncUI();
+  alert("Pengaturan sinkronisasi website online berhasil disimpan!");
+}
+
+async function testAppsScriptConnection() {
+  ensureOnlineSyncDefaults();
+  const url = (document.getElementById("cfgAppsScriptUrl").value || appState.onlineSync.appsScriptUrl || "").trim();
+  if (!url) return alert("Masukkan URL Web App Google Apps Script terlebih dahulu.");
+  try {
+    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "action=ping", { method: "GET" });
+    const data = await res.json();
+    if (data && data.ok) {
+      alert("Koneksi berhasil! Web App Google Apps Script merespons dengan baik.");
+    } else {
+      alert("Terhubung, tetapi respons tidak sesuai format. Pastikan deployment Web App diatur ke Anyone.");
+    }
+  } catch (e) {
+    alert("Gagal menghubungi Web App: " + e.message);
+  }
+}
+
+async function sendExamResultToCloud(payload) {
+  ensureOnlineSyncDefaults();
+  const url = (appState.onlineSync.appsScriptUrl || "").trim();
+  if (!appState.onlineSync.enabled || !url) return { ok: false, skipped: true };
+  try {
+    await fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "submit_result", payload: payload })
+    });
+    appState.onlineSync.lastSyncAt = new Date().toLocaleString("id-ID");
+    saveAppState();
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+async function pullRecapFromGoogleSheets() {
+  ensureOnlineSyncDefaults();
+  const url = (document.getElementById("cfgAppsScriptUrl").value || appState.onlineSync.appsScriptUrl || "").trim();
+  if (!url) return alert("Masukkan URL Web App Google Apps Script terlebih dahulu.");
+  try {
+    const res = await fetch(url + (url.includes("?") ? "&" : "?") + "action=get_recap", { method: "GET" });
+    const data = await res.json();
+    if (!data || !data.ok || !Array.isArray(data.records)) {
+      return alert("Gagal membaca data rekap dari Google Sheets.");
+    }
+    let added = 0;
+    const existingKeys = new Set((appState.recapRecords || []).map(r =>
+      `${r.studentName || ""}|${r.subjectName || ""}|${r.submittedAt || ""}`
+    ));
+    data.records.forEach(rec => {
+      const k = `${rec.studentName || ""}|${rec.subjectName || ""}|${rec.submittedAt || ""}`;
+      if (!existingKeys.has(k)) {
+        appState.recapRecords.push(rec);
+        existingKeys.add(k);
+        added++;
+      }
+    });
+    saveAppState();
+    renderRecapTable();
+    alert(`Sinkronisasi selesai: ${added} data hasil baru ditambahkan dari Google Sheets.`);
+  } catch (e) {
+    alert("Gagal mengambil data dari Google Sheets: " + e.message);
+  }
+}
+
+(function hookOnlineResultFlow() {
+  const origTrigger = window.triggerResultDownloads;
+  if (typeof origTrigger === "function") {
+    window.triggerResultDownloads = function(payload) {
+      ensureOnlineSyncDefaults();
+      if (appState.onlineSync.enabled && appState.onlineSync.appsScriptUrl) {
+        sendExamResultToCloud(payload);
+      }
+      if (appState.onlineSync.enabled && appState.onlineSync.syncMode === "cloud_only") {
+        return;
+      }
+      return origTrigger.call(this, payload);
+    };
+  }
+  const origRefresh = window.refreshReadonlySourceCode;
+  if (typeof origRefresh === "function") {
+    window.refreshReadonlySourceCode = function() {
+      origRefresh.call(this);
+      populateOnlineSyncUI();
+    };
+  }
+})();
+ensureOnlineSyncDefaults();
+populateOnlineSyncUI();
+
+if (appState.customPlugin && appState.customPlugin.trim()) {
+  try { new Function(appState.customPlugin)(); } catch (e) { console.error(e); }
+}
+</script>
+</body>
+</html>
